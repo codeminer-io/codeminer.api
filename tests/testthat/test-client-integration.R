@@ -315,11 +315,51 @@ test_that("Client functions outputs match equivalent codeminer functions", {
 
   withr::local_options(codeminer.code_type = "ICD-10")
   withr::local_options(codeminer.lookup_version = "no-such-version")
+  # The client session's own codeminer also warns that the version is not
+  # registered; the server's error is what this checks.
   bad_version <- expect_error(
-    DESCRIPTION("asthma"),
+    suppressWarnings(DESCRIPTION("asthma")),
     class = "codeminer_error"
   )
   expect_match(conditionMessage(bad_version), "no-such-version", fixed = TRUE)
+
+  # ---- codeminer.*_version per code type -----------
+
+  # Unset: "latest" is v9 on both sides
+  withr::local_options(codeminer.lookup_version = NULL)
+  expect_setequal(
+    suppressMessages(CODES("all", type = "api_ver"))$code,
+    c("NEW1", "NEW2")
+  )
+
+  # A named option selects v0 for api_ver only, over the API and locally
+  withr::local_options(codeminer.lookup_version = c(api_ver = "v0"))
+  over_api <- suppressMessages(CODES("all", type = "api_ver"))
+  expect_setequal(over_api$code, c("OLD1", "OLD2"))
+  expect_equal_results(
+    over_api,
+    codeminer::CODES("all", type = "api_ver") |> suppressMessages()
+  )
+  expect_equal_results(
+    over_api,
+    codeminer::CODES("all", type = "api_ver", lookup_version = "v0") |>
+      suppressMessages()
+  )
+  expect_setequal(
+    suppressMessages(CODES("J45", type = "ICD-10"))$code,
+    "J45"
+  )
+
+  # An explicit version wins over the option
+  expect_setequal(
+    suppressMessages(CODES(
+      "all",
+      type = "api_ver",
+      lookup_version = "v9"
+    ))$code,
+    c("NEW1", "NEW2")
+  )
+  withr::local_options(codeminer.lookup_version = NULL)
 
   # ---- codeminer.col_filters -----------
 

@@ -23,6 +23,42 @@ validate_api_url <- function(url, call = rlang::caller_env()) {
   sub("/$", "", url)
 }
 
+#' The API base URL for this session
+#'
+#' The `codeminer.api.url` option, else the `CODEMINER_BASE_URL` environment
+#' variable, else `http://127.0.0.1:8000`.
+#' @keywords internal
+#' @noRd
+api_url <- function(call = rlang::caller_env()) {
+  url <- getOption("codeminer.api.url")
+  if (is.null(url)) {
+    env <- Sys.getenv("CODEMINER_BASE_URL")
+    url <- if (nzchar(env)) env else "http://127.0.0.1:8000"
+  }
+  validate_api_url(url, call)
+}
+
+#' Resolve a version argument through the shared `codeminer.*_version` options
+#'
+#' `"latest"` (the argument default) means the option's entry for `key`, as
+#' [codeminer::option_version()] resolves it, so one setting drives both
+#' packages. Any other value is sent as given.
+#' @keywords internal
+#' @noRd
+resolve_version_arg <- function(value, type, key) {
+  if (!identical(value, "latest")) {
+    return(value)
+  }
+  codeminer::option_version(type, key)
+}
+
+mapping_key <- function(from, to) {
+  if (is.null(from) || is.null(to)) {
+    return(NULL)
+  }
+  paste(from, ">", to)
+}
+
 #' Make a request to the CodeMiner API
 #'
 #' @param endpoint Character. API endpoint path (e.g., "/DESCRIPTION")
@@ -50,7 +86,7 @@ api_request <- function(
   auth = auth_current(),
   call = rlang::caller_env()
 ) {
-  url <- validate_api_url(getOption("codeminer.api.url"), call)
+  url <- api_url(call)
   full_url <- paste0(url, endpoint)
 
   response <- tryCatch(
@@ -144,8 +180,9 @@ api_request <- function(
 #' Tests connection to the CodeMiner API by calling the /health endpoint.
 #' Provides diagnostic information about the connection status.
 #'
-#' @param url Character. API base URL. Defaults to the configured URL
-#'   from `getOption("codeminer.api.url")`.
+#' @param url Character. API base URL. Defaults to the `codeminer.api.url`
+#'   option, else the `CODEMINER_BASE_URL` environment variable, else
+#'   `http://127.0.0.1:8000`.
 #'
 #' @return Invisibly returns `TRUE` if API is reachable, `FALSE` otherwise.
 #'   Also prints diagnostic messages.
@@ -160,9 +197,7 @@ api_request <- function(
 #' }
 #'
 #' @export
-check_api_connection <- function(
-  url = getOption("codeminer.api.url")
-) {
+check_api_connection <- function(url = api_url()) {
   url <- validate_api_url(url)
 
   tryCatch(

@@ -4,11 +4,12 @@
 \alias{check_api_connection}
 \title{Check if CodeMiner API is available}
 \usage{
-check_api_connection(url = getOption("codeminer.api.url"))
+check_api_connection(url = api_url())
 }
 \arguments{
-\item{url}{Character. API base URL. Defaults to the configured URL
-from \code{getOption("codeminer.api.url")}.}
+\item{url}{Character. API base URL. Defaults to the \code{codeminer.api.url}
+option, else the \code{CODEMINER_BASE_URL} environment variable, else
+\verb{http://127.0.0.1:8000}.}
 }
 \value{
 Invisibly returns \code{TRUE} if API is reachable, \code{FALSE} otherwise.

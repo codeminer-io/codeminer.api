@@ -7,9 +7,10 @@
 PARENTS(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption("codeminer.relationship_version", default = "latest"),
+  lookup_version = "latest",
+  relationship_version = "latest",
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
@@ -20,12 +21,21 @@ PARENTS(
 
 \item{type}{Code type (character).}
 
-\item{lookup_version}{Lookup table version (character).}
+\item{lookup_version}{Lookup table version. Default \code{"latest"}: the
+\code{codeminer.lookup_version} option's entry for \code{type} where set, else the
+latest registered version. See \code{\link[codeminer:option_version]{option_version()}}.}
 
-\item{relationship_version}{Relationship table version (character).}
+\item{relationship_version}{Relationship table version. Default \code{"latest"}:
+the \code{codeminer.relationship_version} option's entry for \code{type} where
+set, else the latest registered version.}
 
 \item{preferred_description_only}{Logical. If \code{TRUE}, return only preferred
 descriptions.}
+
+\item{max_nodes}{Integer. Ceiling on the number of codes the traversal can
+accumulate before aborting (checked after each generation of the
+traversal, before the next one runs). Defaults to
+\code{getOption("codeminer.max_traversal_nodes", default = 20000)}.}
 
 \item{col_filters}{Column filters to apply. See \code{\link[codeminer:CODES]{CODES()}} for details.}
 

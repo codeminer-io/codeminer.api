@@ -31,13 +31,15 @@
 DESCRIPTION <- function(
   pattern,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  lookup_version = "latest",
   ignore_case = TRUE,
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+
   body_params <- list(
     pattern = pattern,
     type = type,
@@ -68,17 +70,19 @@ DESCRIPTION <- function(
 CODES <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  lookup_version = "latest",
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     preferred_description_only = preferred_description_only,
     col_filters = col_filters
@@ -104,12 +108,14 @@ CODES <- function(
 CODES_LIKE <- function(
   pattern,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  lookup_version = "latest",
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+
   body_params <- list(
     pattern = pattern,
     type = type,
@@ -138,24 +144,30 @@ CODES_LIKE <- function(
 CHILDREN <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -180,17 +192,22 @@ N_CHILDREN <- function(
   ...,
   depth = 1,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   # JSON has no Inf; send as string "Inf"
   depth_json <- if (is.infinite(depth)) "Inf" else depth
@@ -198,10 +215,11 @@ N_CHILDREN <- function(
   body_params <- list(
     codes = collected$codes,
     depth = depth_json,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -225,24 +243,30 @@ N_CHILDREN <- function(
 PARENTS <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -267,27 +291,33 @@ N_PARENTS <- function(
   ...,
   depth = 1,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   depth_json <- if (is.infinite(depth)) "Inf" else depth
 
   body_params <- list(
     codes = collected$codes,
     depth = depth_json,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -311,18 +341,23 @@ N_PARENTS <- function(
 ATTRIBUTES_FOR <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   relationship_types = NULL,
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   # Normalise relationship_types: data frames/codelists -> character vector
   if (is.data.frame(relationship_types)) {
@@ -331,11 +366,12 @@ ATTRIBUTES_FOR <- function(
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     relationship_types = relationship_types,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -359,18 +395,23 @@ ATTRIBUTES_FOR <- function(
 HAS_ATTRIBUTES <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
+  lookup_version = "latest",
+  relationship_version = "latest",
   relationship_types = NULL,
   preferred_description_only = TRUE,
+  max_nodes = getOption("codeminer.max_traversal_nodes", default = 20000L),
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   if (is.data.frame(relationship_types)) {
     relationship_types <- relationship_types$code
@@ -378,11 +419,12 @@ HAS_ATTRIBUTES <- function(
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     lookup_version = lookup_version,
     relationship_version = relationship_version,
     relationship_types = relationship_types,
     preferred_description_only = preferred_description_only,
+    max_nodes = max_nodes,
     col_filters = col_filters
   )
 
@@ -406,21 +448,25 @@ HAS_ATTRIBUTES <- function(
 RELATIONSHIP_TYPES_FROM <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  relationship_version = "latest",
+  lookup_version = "latest",
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     relationship_version = relationship_version,
     lookup_version = lookup_version,
     preferred_description_only = preferred_description_only,
@@ -447,21 +493,25 @@ RELATIONSHIP_TYPES_FROM <- function(
 RELATIONSHIP_TYPES_TO <- function(
   ...,
   type = getOption("codeminer.code_type"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  relationship_version = "latest",
+  lookup_version = "latest",
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = type)
+  type <- collected$code_type %||% type
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
 
   body_params <- list(
     codes = collected$codes,
-    type = collected$code_type %||% type,
+    type = type,
     relationship_version = relationship_version,
     lookup_version = lookup_version,
     preferred_description_only = preferred_description_only,
@@ -489,17 +539,21 @@ RELATIONSHIP_TYPES_TO <- function(
 RELATIONSHIP_TYPES <- function(
   pattern = NULL,
   type = getOption("codeminer.code_type"),
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  relationship_version = "latest",
+  lookup_version = "latest",
   ignore_case = TRUE,
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
+
   body_params <- list(
     pattern = pattern,
     type = type,
@@ -531,17 +585,24 @@ MAP <- function(
   ...,
   from = getOption("codeminer.map_from"),
   to = getOption("codeminer.map_to"),
-  map_version = getOption("codeminer.map_version", default = "latest"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  map_version = "latest",
+  lookup_version = "latest",
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
   auth = auth_current()
 ) {
   collected <- codeminer::collect_codes_input(..., type = from)
+  from <- collected$code_type %||% from
+  map_version <- resolve_version_arg(
+    map_version,
+    "mapping",
+    mapping_key(from, to)
+  )
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", to)
 
   body_params <- list(
     codes = collected$codes,
-    from = collected$code_type %||% from,
+    from = from,
     to = to,
     map_version = map_version,
     lookup_version = lookup_version,
@@ -569,17 +630,21 @@ get_relationship_tree <- function(
   codes,
   type = getOption("codeminer.code_type"),
   expand_to_descendants = TRUE,
-  max_codes = 10000,
-  relationship_version = getOption(
-    "codeminer.relationship_version",
-    default = "latest"
-  ),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  max_codes = getOption("codeminer.max_tree_codes", default = 10000),
+  relationship_version = "latest",
+  lookup_version = "latest",
   col_filters = getOption("codeminer.col_filters", default = "default"),
   preferred_description_only = TRUE,
   .return_raw = FALSE,
   auth = auth_current()
 ) {
+  lookup_version <- resolve_version_arg(lookup_version, "lookup", type)
+  relationship_version <- resolve_version_arg(
+    relationship_version,
+    "relationship",
+    type
+  )
+
   body_params <- list(
     codes = codes,
     type = type,

@@ -80,12 +80,14 @@ DESCRIPTION("asthma")
 | Option                           | Default for                              |
 |----------------------------------|------------------------------------------|
 | `codeminer.code_type`            | `type`                                   |
-| `codeminer.lookup_version`       | `lookup_version` (otherwise `"latest"`)  |
-| `codeminer.relationship_version` | `relationship_version` (otherwise `"latest"`) |
-| `codeminer.map_version`          | `map_version` in `MAP()` (otherwise `"latest"`) |
+| `codeminer.lookup_version`       | `lookup_version`: one string for every code type, or a named vector per code type (otherwise `"latest"`) |
+| `codeminer.relationship_version` | `relationship_version`, likewise |
+| `codeminer.map_version`          | `map_version` in `MAP()`, likewise, keyed `"from > to"` |
 | `codeminer.map_from`             | `from` in `MAP()`                        |
 | `codeminer.map_to`               | `to` in `MAP()`                          |
 | `codeminer.col_filters`          | `col_filters` (otherwise `"default"`)    |
+| `codeminer.max_traversal_nodes`  | `max_nodes` on hierarchy and attribute queries (otherwise 20000) |
+| `codeminer.max_tree_codes`       | `max_codes` in `get_relationship_tree()` (otherwise 10000) |
 
 An explicit argument always takes priority over an option. As in `codeminer`:
 
@@ -99,9 +101,19 @@ An explicit argument always takes priority over an option. As in `codeminer`:
   `options(codeminer.col_filters = NA)` turns filtering off; `NULL` would unset
   the option, returning to the server's defaults. A value the server rejects
   fails on every call, so fix it at the source.
+- The version options take one string for every code type or a named vector
+  per code type, e.g.
+  `options(codeminer.lookup_version = c("SNOMED CT" = "uk_sct2mo_43.1.0"))`;
+  code types not named resolve to `"latest"`, the registered version whose
+  string holds the largest number. `codeminer::option_version()` shows what a
+  key resolves to, and `get_codeminer_metadata()` lists what is registered.
+- The limit options are client-side defaults for the `max_nodes` and
+  `max_codes` arguments. The server applies no cap of its own.
 - `with_type()` and `with_col_filters()` are re-exported from `codeminer`.
   They set the corresponding options for the duration of an expression, so
   they work the same way over the API as they do locally.
+- The server URL is the `codeminer.api.url` option, else the
+  `CODEMINER_BASE_URL` environment variable, else `http://127.0.0.1:8000`.
 
 The options are read in the client session, and a value the server doesn't
 recognise fails with the same error as passing it as an argument.
@@ -242,15 +254,18 @@ curl -X POST http://127.0.0.1:8000/DESCRIPTION \
 | `POST /DESCRIPTION` | `pattern`, `type`, `lookup_version`, `ignore_case`, `preferred_description_only`, `col_filters` |
 | `POST /CODES` | `codes`, `type`, `lookup_version`, `preferred_description_only`, `col_filters` |
 | `POST /CODES_LIKE` | `pattern`, `type`, `lookup_version`, `preferred_description_only`, `col_filters` |
-| `POST /CHILDREN` | `codes`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `col_filters` |
-| `POST /N_CHILDREN` | `codes`, `depth`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `col_filters` |
-| `POST /PARENTS` | `codes`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `col_filters` |
-| `POST /N_PARENTS` | `codes`, `depth`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `col_filters` |
-| `POST /ATTRIBUTES_FOR` | `codes`, `type`, `lookup_version`, `relationship_version`, `relationship_types`, `preferred_description_only`, `col_filters` |
-| `POST /HAS_ATTRIBUTES` | `codes`, `type`, `lookup_version`, `relationship_version`, `relationship_types`, `preferred_description_only`, `col_filters` |
-| `POST /RELATIONSHIP_TYPES_FROM` | `codes`, `type`, `relationship_version`, `col_filters` |
-| `POST /RELATIONSHIP_TYPES_TO` | `codes`, `type`, `relationship_version`, `col_filters` |
+| `POST /DESCRIPTION_CHUNK`, `POST /CODES_ALL_CHUNK`, `POST /CODES_LIKE_CHUNK` | paging variants used by other front ends; no client wrapper |
+| `POST /CHILDREN` | `codes`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /N_CHILDREN` | `codes`, `depth`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /PARENTS` | `codes`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /N_PARENTS` | `codes`, `depth`, `type`, `lookup_version`, `relationship_version`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /ATTRIBUTES_FOR` | `codes`, `type`, `lookup_version`, `relationship_version`, `relationship_types`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /HAS_ATTRIBUTES` | `codes`, `type`, `lookup_version`, `relationship_version`, `relationship_types`, `preferred_description_only`, `max_nodes`, `col_filters` |
+| `POST /RELATIONSHIP_TYPES_FROM` | `codes`, `type`, `relationship_version`, `lookup_version`, `preferred_description_only`, `col_filters` |
+| `POST /RELATIONSHIP_TYPES_TO` | `codes`, `type`, `relationship_version`, `lookup_version`, `preferred_description_only`, `col_filters` |
+| `POST /RELATIONSHIP_TYPES` | `pattern`, `ignore_case`, `type`, `relationship_version`, `lookup_version`, `preferred_description_only`, `col_filters` |
 | `POST /MAP` | `codes`, `from`, `to`, `map_version`, `lookup_version`, `col_filters` |
+| `POST /get_relationship_tree` | `codes`, `type`, `expand_to_descendants`, `max_codes`, `relationship_version`, `lookup_version`, `preferred_description_only`, `col_filters` |
 | `GET /metadata` | `type` (optional, comma-separated: `lookup`, `mapping`, `relationship`) |
 
 ### Swagger UI

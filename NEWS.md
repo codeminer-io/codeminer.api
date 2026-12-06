@@ -15,6 +15,24 @@
   unchanged when the option is unset. A value left in `.Rprofile` from the
   pre-2026 flat form of this option is now sent to the server and rejected.
 
+* The version options accept a named vector keyed by code type (or
+  `"from > to"`), e.g.
+  `options(codeminer.lookup_version = c("SNOMED CT" = "uk_sct2mo_43.1.0"))`,
+  as well as a single string. Client functions resolve `"latest"` through
+  `codeminer::option_version()` after the code type is known, so the same
+  setting drives both packages; requests are unchanged when the options are
+  unset.
+
+* The hierarchy and attribute functions gain `max_nodes`, defaulting from
+  `codeminer.max_traversal_nodes` (20000) as in `codeminer`, and
+  `get_relationship_tree()`'s `max_codes` defaults from
+  `codeminer.max_tree_codes` (10000). Requests now carry `max_nodes`, which
+  the server already accepted.
+
+* The API URL falls back to the `CODEMINER_BASE_URL` environment variable when
+  `codeminer.api.url` is unset, then to `http://127.0.0.1:8000`. The package
+  no longer pre-sets the option on load.
+
 * `with_type()` and `with_col_filters()` are re-exported from `codeminer`
   (>= 0.2.0), where they set the `codeminer.*` options for the duration of an
   expression, so both now work over the API.
