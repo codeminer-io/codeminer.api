@@ -7,8 +7,8 @@
 RELATIONSHIP_TYPES_FROM(
   ...,
   type = getOption("codeminer.code_type"),
-  relationship_version = getOption("codeminer.relationship_version", default = "latest"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  relationship_version = "latest",
+  lookup_version = "latest",
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
   .return_raw = FALSE,
@@ -20,9 +20,13 @@ RELATIONSHIP_TYPES_FROM(
 
 \item{type}{Code type (character).}
 
-\item{relationship_version}{Relationship table version (character).}
+\item{relationship_version}{Relationship table version. Default \code{"latest"}:
+the \code{codeminer.relationship_version} option's entry for \code{type} where
+set, else the latest registered version.}
 
-\item{lookup_version}{Lookup table version (character).}
+\item{lookup_version}{Lookup table version. Default \code{"latest"}: the
+\code{codeminer.lookup_version} option's entry for \code{type} where set, else the
+latest registered version. See \code{\link[codeminer:option_version]{option_version()}}.}
 
 \item{preferred_description_only}{Logical. If \code{TRUE}, return only preferred
 descriptions.}

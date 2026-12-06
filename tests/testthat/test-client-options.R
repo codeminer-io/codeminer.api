@@ -13,6 +13,14 @@ local_capture_requests <- function(.env = parent.frame()) {
     .package = "codeminer.api",
     .env = .env
   )
+  # These tests only look at request bodies, with made-up versions; the
+  # local database the test session has connected would otherwise warn that
+  # those versions are not registered.
+  local_mocked_bindings(
+    check_version_option_registered = function(...) TRUE,
+    .package = "codeminer",
+    .env = .env
+  )
 
   calls
 }
@@ -26,6 +34,8 @@ local_unset_codeminer_options <- function(.env = parent.frame()) {
     codeminer.map_from = NULL,
     codeminer.map_to = NULL,
     codeminer.col_filters = NULL,
+    codeminer.max_traversal_nodes = NULL,
+    codeminer.max_tree_codes = NULL,
     .local_envir = .env
   )
 }
@@ -103,6 +113,67 @@ test_that("version arguments default from their options", {
       expect_identical(calls$body$relationship_version, "rel-1", label = fn)
     }
   }
+})
+
+test_that("named version options resolve per code type", {
+  calls <- local_capture_requests()
+  local_unset_codeminer_options()
+  withr::local_options(
+    codeminer.lookup_version = c("ICD-10" = "lkp-icd"),
+    codeminer.relationship_version = list("ICD-10" = "rel-icd")
+  )
+
+  for (fn in names(type_calls)) {
+    calls$body <- NULL
+    type_calls[[fn]](type = "ICD-10")
+    expect_identical(calls$body$lookup_version, "lkp-icd", label = fn)
+    if ("relationship_version" %in% names(formals(get(fn)))) {
+      expect_identical(calls$body$relationship_version, "rel-icd", label = fn)
+    }
+
+    # A code type the option does not name stays on latest
+    calls$body <- NULL
+    type_calls[[fn]](type = "Read v3")
+    expect_identical(calls$body$lookup_version, "latest", label = fn)
+  }
+
+  # The key is the code type after a codelist has supplied it
+  codelist <- data.frame(code = "J45", code_type = "ICD-10")
+  CODES(codelist)
+  expect_identical(calls$body$lookup_version, "lkp-icd")
+})
+
+test_that("MAP() keys the version options on its pair and target", {
+  calls <- local_capture_requests()
+  local_unset_codeminer_options()
+  withr::local_options(
+    codeminer.map_version = c("Read v3 > ICD-10" = "map-1"),
+    codeminer.lookup_version = c("Read v3" = "lkp-r3", "ICD-10" = "lkp-icd")
+  )
+
+  MAP("J45", from = "ICD-10", to = "Read v3")
+  expect_identical(calls$body$map_version, "map-1") # either direction
+  expect_identical(calls$body$lookup_version, "lkp-r3") # the target lookup
+
+  MAP("X", from = "Read v2", to = "ICD-10")
+  expect_identical(calls$body$map_version, "latest")
+  expect_identical(calls$body$lookup_version, "lkp-icd")
+
+  # Unset from/to: no key, so latest
+  withr::local_options(codeminer.map_from = NULL, codeminer.map_to = NULL)
+  MAP("J45")
+  expect_identical(calls$body$map_version, "latest")
+})
+
+test_that("a malformed version option errors at the call", {
+  calls <- local_capture_requests()
+  local_unset_codeminer_options()
+  withr::local_options(codeminer.lookup_version = c("lkp-1", "lkp-2"))
+
+  expect_error(
+    CODES("J45", type = "ICD-10"),
+    class = "codeminer_version_option_invalid"
+  )
 })
 
 test_that("explicit version arguments override their options", {
@@ -356,4 +427,70 @@ test_that("codeminer.col_filters = NA sends null, like col_filters = NULL", {
     as.character(to_json(all_edges)),
     '{"relationship":{"SNOMED CT":null}}'
   )
+})
+
+# Limits -----------------------------------------------------------------------
+
+hierarchy_calls <- type_calls[c(
+  "CHILDREN",
+  "N_CHILDREN",
+  "PARENTS",
+  "N_PARENTS",
+  "ATTRIBUTES_FOR",
+  "HAS_ATTRIBUTES"
+)]
+
+test_that("max_nodes defaults from codeminer.max_traversal_nodes", {
+  calls <- local_capture_requests()
+  local_unset_codeminer_options()
+
+  for (fn in names(hierarchy_calls)) {
+    calls$body <- NULL
+    hierarchy_calls[[fn]](type = "ICD-10")
+    expect_identical(calls$body$max_nodes, 20000L, label = fn)
+  }
+
+  withr::local_options(codeminer.max_traversal_nodes = 500L)
+  for (fn in names(hierarchy_calls)) {
+    calls$body <- NULL
+    hierarchy_calls[[fn]](type = "ICD-10")
+    expect_identical(calls$body$max_nodes, 500L, label = fn)
+    hierarchy_calls[[fn]](type = "ICD-10", max_nodes = 7L)
+    expect_identical(calls$body$max_nodes, 7L, label = fn)
+  }
+
+  # Functions without a traversal send no max_nodes
+  CODES("J45", type = "ICD-10")
+  expect_false("max_nodes" %in% names(calls$body))
+})
+
+test_that("max_codes defaults from codeminer.max_tree_codes", {
+  calls <- local_capture_requests()
+  local_unset_codeminer_options()
+
+  get_relationship_tree("J45", type = "ICD-10")
+  expect_identical(calls$body$max_codes, 10000)
+
+  withr::local_options(codeminer.max_tree_codes = 50)
+  get_relationship_tree("J45", type = "ICD-10")
+  expect_identical(calls$body$max_codes, 50)
+  get_relationship_tree("J45", type = "ICD-10", max_codes = 3)
+  expect_identical(calls$body$max_codes, 3)
+})
+
+# API URL ----------------------------------------------------------------------
+
+test_that("the API URL is the option, else the environment variable, else local", {
+  withr::local_options(codeminer.api.url = NULL)
+  withr::local_envvar(CODEMINER_BASE_URL = NA)
+  expect_identical(api_url(), "http://127.0.0.1:8000")
+
+  withr::local_envvar(CODEMINER_BASE_URL = "http://env.example:9000/")
+  expect_identical(api_url(), "http://env.example:9000")
+
+  withr::local_options(codeminer.api.url = "http://opt.example:9001")
+  expect_identical(api_url(), "http://opt.example:9001")
+
+  withr::local_options(codeminer.api.url = "not a url")
+  expect_error(api_url(), "http")
 })

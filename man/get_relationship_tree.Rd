@@ -8,9 +8,9 @@ get_relationship_tree(
   codes,
   type = getOption("codeminer.code_type"),
   expand_to_descendants = TRUE,
-  max_codes = 10000,
-  relationship_version = getOption("codeminer.relationship_version", default = "latest"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  max_codes = getOption("codeminer.max_tree_codes", default = 10000),
+  relationship_version = "latest",
+  lookup_version = "latest",
   col_filters = getOption("codeminer.col_filters", default = "default"),
   preferred_description_only = TRUE,
   .return_raw = FALSE,
@@ -33,12 +33,14 @@ Defaults to \code{getOption("codeminer.max_tree_codes", default = 10000)} —
 a guardrail against accidentally materialising a SNOMED-sized
 subgraph in R memory.}
 
-\item{relationship_version}{Relationship table version. Defaults to
-\code{"latest"}. Can be configured via the \code{codeminer.relationship_version}
-option.}
+\item{relationship_version}{Relationship table version. Default
+\code{"latest"}: the \code{codeminer.relationship_version} option's entry for
+\code{type} where set, else the latest registered version. See
+\code{\link[codeminer:option_version]{option_version()}}.}
 
-\item{lookup_version}{Lookup table version. Defaults to \code{"latest"}. Can
-be configured via the \code{codeminer.lookup_version} option.}
+\item{lookup_version}{Lookup table version. Default \code{"latest"}: the
+\code{codeminer.lookup_version} option's entry for \code{type} where set, else the
+latest registered version.}
 
 \item{col_filters}{Column filters for the tables this query touches (the
 relationship table and the lookup table, each addressed by its own
@@ -88,9 +90,10 @@ hierarchical edges (e.g. SNOMED "has finding site") are excluded.
 \itemize{
 \item \code{codeminer.max_tree_codes}: default size cap for the expanded code set.
 Overridden by the \code{max_codes} argument.
-\item \code{codeminer.code_type}, \code{codeminer.lookup_version},
-\code{codeminer.relationship_version}: shared with \code{\link[codeminer:CODES]{CODES()}} / \code{\link[codeminer:CHILDREN]{CHILDREN()}} /
-\code{\link[codeminer:PARENTS]{PARENTS()}}, used as defaults for the corresponding arguments.
+\item \code{codeminer.code_type}: default for \code{type}, shared with \code{\link[codeminer:CODES]{CODES()}} /
+\code{\link[codeminer:CHILDREN]{CHILDREN()}} / \code{\link[codeminer:PARENTS]{PARENTS()}}.
+\item \code{codeminer.lookup_version}, \code{codeminer.relationship_version}: the
+versions used when the arguments are \code{"latest"}; see \code{\link[codeminer:option_version]{option_version()}}.
 }
 
 }

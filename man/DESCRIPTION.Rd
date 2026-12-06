@@ -7,7 +7,7 @@
 DESCRIPTION(
   pattern,
   type = getOption("codeminer.code_type"),
-  lookup_version = getOption("codeminer.lookup_version", default = "latest"),
+  lookup_version = "latest",
   ignore_case = TRUE,
   preferred_description_only = TRUE,
   col_filters = getOption("codeminer.col_filters", default = "default"),
@@ -25,9 +25,12 @@ available in the lookup tables. See \code{\link[codeminer:add_lookup_table]{add_
 lookup tables. This can also be configured through the
 \code{codeminer.code_type} option.}
 
-\item{lookup_version}{character. Version of the lookup table to use. Default:
-\code{"latest"}. Can be configured through the \code{codeminer.lookup_version}
-option.}
+\item{lookup_version}{character. Version of the lookup table to use.
+Default \code{"latest"}: the \code{codeminer.lookup_version} option's entry for
+this code type where set, else the latest registered version. The option
+takes one version string for every code type or a named vector per code
+type; see \code{\link[codeminer:option_version]{option_version()}} and \code{vignette("configure-queries")}. An
+explicit version always wins.}
 
 \item{ignore_case}{If \code{TRUE} (default), ignore case in \code{description}.}
 
@@ -41,7 +44,7 @@ table-keyed list — top-level names \code{lookup} / \code{relationship} /
 e.g. \code{list(lookup = list("SNOMED CT" = list(active_concept = "1")))}.
 Each table entry replaces that table's default filters wholesale and
 reaches every table the query touches (e.g. both the mapping table and
-the target lookup for \code{\link[=MAP]{MAP()}}). See \code{codeminer::CODES()} for full
+the target lookup for \code{\link[codeminer:MAP]{MAP()}}). See \code{codeminer::CODES()} for full
 details of the accepted forms.
 
 Defaults from the \code{codeminer.col_filters} option, which takes the same
@@ -72,5 +75,5 @@ DESCRIPTION(pattern = "asthma", type = "icd10")
 
 }
 \seealso{
-\code{\link[=CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
+\code{\link[codeminer:CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
 }

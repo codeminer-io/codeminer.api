@@ -24,6 +24,15 @@ codeminer::add_lookup_table(
   ),
   codeminer::lookup_metadata("api_multi")
 )
+# Two versions of one lookup, for the version-option tests: "v9" is latest
+codeminer::add_lookup_table(
+  data.frame(code = c("OLD1", "OLD2"), description = c("old 1", "old 2")),
+  codeminer::lookup_metadata("api_ver", lookup_version = "v0")
+)
+codeminer::add_lookup_table(
+  data.frame(code = c("NEW1", "NEW2"), description = c("new 1", "new 2")),
+  codeminer::lookup_metadata("api_ver", lookup_version = "v9")
+)
 codeminer::add_relationship_table(
   data.frame(
     from = c("disorder", "disorder"),
