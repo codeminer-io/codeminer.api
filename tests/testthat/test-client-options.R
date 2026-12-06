@@ -480,7 +480,7 @@ test_that("max_codes defaults from codeminer.max_tree_codes", {
 
 # API URL ----------------------------------------------------------------------
 
-test_that("the API URL is the option, else the environment variable, else local", {
+test_that("API URL: the option, else the environment variable, else local", {
   withr::local_options(codeminer.api.url = NULL)
   withr::local_envvar(CODEMINER_BASE_URL = NA)
   expect_identical(api_url(), "http://127.0.0.1:8000")
