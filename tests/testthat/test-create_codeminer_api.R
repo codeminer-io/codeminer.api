@@ -8,8 +8,8 @@ test_that("create_codeminer_api creates router with all endpoints", {
   routes <- pr$routes
   expect_true(length(routes) > 0)
 
-  # Should have 16 endpoints: health + 14 codeminer functions + metadata
-  expect_equal(length(routes), 16)
+  # health + 14 codeminer functions + metadata + 3 _CHUNK endpoints
+  expect_equal(length(routes), 19)
 
   # Verify specific endpoint paths exist
   paths <- vapply(routes, function(route) route$path, character(1))

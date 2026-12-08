@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# codeminer.api
+# codeminer.api <a href="https://codeminer-io.github.io/codeminer.api/"><img src="man/figures/logo.png" align="right" height="139" alt="codeminer.api website" /></a>
 
 <!-- badges: start -->
 
@@ -9,7 +9,9 @@
 
 `codeminer.api` provides a REST API wrapper for the
 [`codeminer`](https://github.com/codeminer-io/codeminer) package,
-enabling access to clinical code mappings through HTTP endpoints.
+enabling access to clinical code mappings through HTTP endpoints. It
+also provides R client functions with the same names as the `codeminer`
+query functions, which run each query on an API server.
 
 ## Installation
 
@@ -48,16 +50,36 @@ Sys.setenv(CODEMINER_DB_PATH = db_path)
 # Start API in background
 bg <- run_codeminer_api(background = TRUE, port = 8888, quiet = TRUE)
 
-# Query the API
-library(httr2)
-response <- request("http://127.0.0.1:8888/DESCRIPTION") |>
-  req_url_query(pattern = "asthma", code_type = "icd10") |>
-  req_perform()
+# Point the client functions at it
+options(codeminer.api.url = "http://127.0.0.1:8888")
+```
 
-resp_body_json(response)
+``` r
+# Query the API
+DESCRIPTION("asthma", type = "ICD-10")
+#> # A tibble: 5 × 3
+#>   code  description                   code_type
+#>   <chr> <chr>                         <chr>    
+#> 1 J45   Asthma                        ICD-10   
+#> 2 J450  Predominantly allergic asthma ICD-10   
+#> 3 J451  Nonallergic asthma            ICD-10   
+#> 4 J458  Mixed asthma                  ICD-10   
+#> 5 J459  Asthma, unspecified           ICD-10
 
 # Stop server
 bg$kill()
+#> [1] TRUE
+```
+
+## Choosing query settings
+
+`codeminer_config_app()` opens a small Shiny app for choosing the table
+versions and column filters that queries use, from what the API server’s
+database registers. It applies your choices to the session and gives the
+`options()` call to keep them in a script.
+
+``` r
+codeminer_config_app()
 ```
 
 ## Authenticated requests
@@ -81,6 +103,16 @@ See `vignette("codeminer.api")` for detailed documentation including:
 
 ## API Endpoints
 
-- **`GET /DESCRIPTION`**: Search codes by description pattern
-- **`GET /CODES`**: Look up specific codes by code value
-- **`GET /__docs__/`**: Interactive API documentation (Swagger UI)
+Each query endpoint takes a `POST` request with a JSON body, and has a
+client function of the same name:
+
+- **Codes:** `DESCRIPTION()`, `CODES()`, `CODES_LIKE()`
+- **Hierarchy:** `CHILDREN()`, `N_CHILDREN()`, `PARENTS()`,
+  `N_PARENTS()`, `get_relationship_tree()`
+- **Attributes:** `ATTRIBUTES_FOR()`, `HAS_ATTRIBUTES()`
+- **Relationships:** `RELATIONSHIP_TYPES()`,
+  `RELATIONSHIP_TYPES_FROM()`, `RELATIONSHIP_TYPES_TO()`
+- **Mapping:** `MAP()`
+- **Database:** `get_codeminer_metadata()`, `check_api_connection()`
+
+`GET /__docs__/` serves interactive API documentation (Swagger UI).
