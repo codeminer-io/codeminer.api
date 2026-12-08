@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# codeminer.api
+# codeminer.api <a href="https://codeminer-io.github.io/codeminer.api/"><img src="man/figures/logo.png" align="right" height="139" alt="codeminer.api website" /></a>
 
 <!-- badges: start -->
 
