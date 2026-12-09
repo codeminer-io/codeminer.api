@@ -1,0 +1,82 @@
+# Changelog
+
+## codeminer.api (development version)
+
+- The package now has a documentation website,
+  <https://codeminer-io.github.io/codeminer.api/>, built with pkgdown,
+  and runs R CMD check, lint and formatting checks on GitHub Actions.
+
+- Settings files work over the API.
+  [`write_codeminer_settings()`](https://codeminer-io.github.io/codeminer.api/reference/settings_file.md)
+  and
+  [`use_codeminer_settings()`](https://codeminer-io.github.io/codeminer.api/reference/settings_file.md)
+  wrap the functions of the same names in `codeminer`, taking the tables
+  from the API’s metadata, so a file can be written, checked (including
+  with `strict = TRUE`) and applied (including with `pinned = TRUE`)
+  without a local database.
+  [`read_codeminer_settings()`](https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html)
+  is re-exported from `codeminer`. Files record the API’s host as their
+  source, never its full URL.
+
+- New `GET /database` endpoint and
+  [`get_database_description()`](https://codeminer-io.github.io/codeminer.api/reference/get_database_description.md)
+  client function, describing the build of the database the API serves
+  (`built_at`, `schema_version`, `built_with_codeminer_version`,
+  `built_with_sha`). Settings files record it, so
+  [`use_codeminer_settings()`](https://codeminer-io.github.io/codeminer.api/reference/settings_file.md)
+  says when a file was written against another build.
+
+- [`codeminer_config_app()`](https://codeminer-io.github.io/codeminer.api/reference/codeminer_config_app.md)
+  shows the API’s host in its header, rather than its full URL, which
+  also becomes the source recorded in the settings files it saves. Those
+  files also record the build of the API’s database.
+
+- `run_codeminer_api(background = TRUE)` now waits until the server
+  answers its `/health` endpoint before returning, rather than for half
+  a second, so queries can follow straight away. A new `timeout`
+  argument (60 seconds by default) bounds the wait; if the server dies
+  or does not answer in time, the process is stopped and the error
+  includes its output.
+
+- Client functions now default their arguments from the same R options
+  as `codeminer`, so one set of options drives both packages:
+  `codeminer.code_type`, `codeminer.lookup_version`,
+  `codeminer.relationship_version`, `codeminer.map_version`,
+  `codeminer.map_from` and `codeminer.map_to`. Explicit arguments still
+  take priority, and nothing changes when these options are unset.
+
+- Client functions also default `col_filters` from the
+  `codeminer.col_filters` option, so a script can set
+  `options(codeminer.col_filters = list(relationship = list("SNOMED CT" = NA)))`
+  once instead of passing it on every call. `NA` turns filtering off
+  (`NULL` unsets the option), explicit arguments still take priority,
+  and requests are unchanged when the option is unset. A value left in
+  `.Rprofile` from the pre-2026 flat form of this option is now sent to
+  the server and rejected.
+
+- The version options accept a named vector keyed by code type (or
+  `"from > to"`), e.g.
+  `options(codeminer.lookup_version = c("SNOMED CT" = "uk_sct2mo_43.1.0"))`,
+  as well as a single string. Client functions resolve `"latest"`
+  through
+  [`codeminer::option_version()`](https://codeminer-io.github.io/codeminer/reference/option_version.html)
+  after the code type is known, so the same setting drives both
+  packages; requests are unchanged when the options are unset.
+
+- The hierarchy and attribute functions gain `max_nodes`, defaulting
+  from `codeminer.max_traversal_nodes` (20000) as in `codeminer`, and
+  [`get_relationship_tree()`](https://codeminer-io.github.io/codeminer.api/reference/get_relationship_tree.md)’s
+  `max_codes` defaults from `codeminer.max_tree_codes` (10000). Requests
+  now carry `max_nodes`, which the server already accepted.
+
+- The API URL falls back to the `CODEMINER_BASE_URL` environment
+  variable when `codeminer.api.url` is unset, then to
+  `http://127.0.0.1:8000`. The package no longer pre-sets the option on
+  load.
+
+- [`with_type()`](https://codeminer-io.github.io/codeminer/reference/with_type.html)
+  and
+  [`with_col_filters()`](https://codeminer-io.github.io/codeminer/reference/with_col_filters.html)
+  are re-exported from `codeminer` (\>= 0.2.0), where they set the
+  `codeminer.*` options for the duration of an expression, so both now
+  work over the API.
