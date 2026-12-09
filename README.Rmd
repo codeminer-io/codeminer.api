@@ -14,6 +14,10 @@ knitr::opts_chunk$set(
 # codeminer.api <a href="https://codeminer-io.github.io/codeminer.api/"><img src="man/figures/logo.png" align="right" height="139" alt="codeminer.api website" /></a>
 
 <!-- badges: start -->
+
+[![R-CMD-check](https://github.com/codeminer-io/codeminer.api/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/codeminer-io/codeminer.api/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/codeminer-io/codeminer.api/workflows/pkgdown/badge.svg)](https://github.com/codeminer-io/codeminer.api/actions)
+[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 <!-- badges: end -->
 
 `codeminer.api` provides a REST API wrapper for the
@@ -21,6 +25,8 @@ knitr::opts_chunk$set(
 access to clinical code mappings through HTTP endpoints. It also provides R
 client functions with the same names as the `codeminer` query functions, which
 run each query on an API server.
+
+The documentation website is at <https://codeminer-io.github.io/codeminer.api/>.
 
 ## Installation
 
