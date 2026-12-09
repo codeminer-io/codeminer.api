@@ -65,10 +65,6 @@ DESCRIPTION("asthma", type = "ICD-10")
 #> 3 J451  Nonallergic asthma            ICD-10   
 #> 4 J458  Mixed asthma                  ICD-10   
 #> 5 J459  Asthma, unspecified           ICD-10
-
-# Stop server
-bg$kill()
-#> [1] TRUE
 ```
 
 ## Choosing query settings
@@ -81,6 +77,35 @@ database registers. It applies your choices to the session and gives the
 ``` r
 codeminer_config_app()
 ```
+
+## Settings files
+
+A settings file saves those choices as JSON, to keep with a project’s
+recipes or share with a colleague. `write_codeminer_settings()` and
+`use_codeminer_settings()` work as in `codeminer`, but check the
+settings against the tables the API serves, and record the API’s host
+and the build of its database:
+
+``` r
+options(codeminer.lookup_version = c("ICD-10" = "UKB v4"))
+path <- tempfile(fileext = ".json")
+write_codeminer_settings(path, description = "Asthma codelist")
+read_codeminer_settings(path)
+#> <codeminer_settings>
+#> Description: Asthma codelist
+#> Settings as set:
+#>   lookup_version: ICD-10 = UKB v4
+#> Resolved: versions for 21 tables (applied with `pinned = TRUE`)
+#> Written 2026-12-09T12:23:18Z from 127.0.0.1:8888 with codeminer 0.2.0
+
+# In a recipe's setup block
+use_codeminer_settings(path)
+
+# Exactly as the file was written, whatever "latest" now means
+use_codeminer_settings(path, pinned = TRUE)
+```
+
+`get_database_description()` returns the build of the API’s database.
 
 ## Authenticated requests
 
@@ -113,6 +138,7 @@ client function of the same name:
 - **Relationships:** `RELATIONSHIP_TYPES()`,
   `RELATIONSHIP_TYPES_FROM()`, `RELATIONSHIP_TYPES_TO()`
 - **Mapping:** `MAP()`
-- **Database:** `get_codeminer_metadata()`, `check_api_connection()`
+- **Database:** `get_codeminer_metadata()`,
+  `get_database_description()`, `check_api_connection()`
 
 `GET /__docs__/` serves interactive API documentation (Swagger UI).

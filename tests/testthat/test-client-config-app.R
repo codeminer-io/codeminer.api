@@ -4,8 +4,8 @@ test_that("codeminer_config_app() builds the app from the API's metadata", {
   skip_if_not_installed("callr")
   skip_if_offline()
   skip_if_not(
-    "metadata" %in% names(formals(codeminer::codeminer_config_app)),
-    "codeminer is too old for codeminer_config_app(metadata = )"
+    "database" %in% names(formals(codeminer::codeminer_config_app)),
+    "codeminer is too old for codeminer_config_app(database = )"
   )
 
   # Database is set up by tests/testthat/setup.R. The background server runs
@@ -56,6 +56,14 @@ test_that("codeminer_config_app() builds the app from the API's metadata", {
       fixed = TRUE
     )
     expect_match(output$options_command, "^# Nothing to set")
+
+    # Saved files record the API's host and the build of its database
+    saved <- codeminer::read_codeminer_settings(output$save)
+    expect_identical(saved$provenance$source, "127.0.0.1:8893")
+    expect_identical(
+      saved$provenance$database,
+      codeminer::get_database_description()
+    )
 
     # Applying sets the options the client functions read
     session$setInputs(reset_defaults = 1)

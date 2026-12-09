@@ -2,6 +2,9 @@
 % Please edit documentation in R/reexports.R
 \name{reexports}
 \alias{reexports}
+\alias{with_type}
+\alias{with_col_filters}
+\alias{read_codeminer_settings}
 \title{Functions re-exported from codeminer}
 \description{
 These work the same way whether queries run locally through \code{codeminer}
@@ -15,6 +18,8 @@ shared \verb{codeminer.*} options that the client functions default from.
 \item \code{\link[codeminer:with_col_filters]{codeminer::with_col_filters()}} sets \code{codeminer.col_filters} for the
 duration of an expression, merging its entries into the current value by
 table key.
+\item \code{\link[codeminer:read_codeminer_settings]{codeminer::read_codeminer_settings()}} reads and checks a settings file
+without changing the session (see \link{settings_file}).
 }
 }
 \keyword{internal}
