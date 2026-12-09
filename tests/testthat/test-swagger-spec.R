@@ -50,6 +50,12 @@ test_that("GET endpoints are not modified by post_body_api_spec", {
   expect_null(metadata$requestBody)
   param_names <- vapply(metadata$parameters, \(p) p$name, character(1))
   expect_true("type" %in% param_names)
+
+  # /database GET takes no parameters
+  database <- spec$paths$`/database`$get
+  expect_false(is.null(database))
+  expect_null(database$requestBody)
+  expect_length(database$parameters, 0)
 })
 
 test_that("Schema types are preserved from R defaults", {

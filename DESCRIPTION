@@ -1,6 +1,6 @@
 Package: codeminer.api
 Title: REST API Service for Clinical Code Mapping
-Version: 0.0.0.9010
+Version: 0.0.0.9011
 Authors@R: 
     person(given = "Alasdair",
            family = "Warwick",
@@ -20,6 +20,7 @@ VignetteBuilder: knitr
 Suggests:
     testthat (>= 3.0.0),
     callr,
+    jsonlite,
     later,
     withr,
     knitr,

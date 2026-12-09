@@ -69,3 +69,9 @@ test_endpoint_addition(
   "add_metadata_endpoint",
   "/metadata"
 )
+
+test_endpoint_addition(
+  add_database_endpoint,
+  "add_database_endpoint",
+  "/database"
+)

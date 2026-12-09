@@ -77,9 +77,6 @@ for (i in 1:60) {
 ```{r example-query, message = FALSE}
 # Query the API
 DESCRIPTION("asthma", type = "ICD-10")
-
-# Stop server
-bg$kill()
 ```
 
 ## Choosing query settings
@@ -91,6 +88,33 @@ database registers. It applies your choices to the session and gives the
 
 ```{r, eval = FALSE}
 codeminer_config_app()
+```
+
+## Settings files
+
+A settings file saves those choices as JSON, to keep with a project's recipes
+or share with a colleague. `write_codeminer_settings()` and
+`use_codeminer_settings()` work as in `codeminer`, but check the settings
+against the tables the API serves, and record the API's host and the build of
+its database:
+
+```{r settings-file, message = FALSE}
+options(codeminer.lookup_version = c("ICD-10" = "UKB v4"))
+path <- tempfile(fileext = ".json")
+write_codeminer_settings(path, description = "Asthma codelist")
+read_codeminer_settings(path)
+
+# In a recipe's setup block
+use_codeminer_settings(path)
+
+# Exactly as the file was written, whatever "latest" now means
+use_codeminer_settings(path, pinned = TRUE)
+```
+
+`get_database_description()` returns the build of the API's database.
+
+```{r stop, include = FALSE}
+bg$kill()
 ```
 
 ## Authenticated requests
@@ -124,6 +148,7 @@ function of the same name:
 - **Relationships:** `RELATIONSHIP_TYPES()`, `RELATIONSHIP_TYPES_FROM()`,
   `RELATIONSHIP_TYPES_TO()`
 - **Mapping:** `MAP()`
-- **Database:** `get_codeminer_metadata()`, `check_api_connection()`
+- **Database:** `get_codeminer_metadata()`, `get_database_description()`,
+  `check_api_connection()`
 
 `GET /__docs__/` serves interactive API documentation (Swagger UI).

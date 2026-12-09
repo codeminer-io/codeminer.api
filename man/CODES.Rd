@@ -98,5 +98,5 @@ CODES("J45", "E11", type = "icd10")
 
 }
 \seealso{
-\code{\link[codeminer:DESCRIPTION]{DESCRIPTION()}} for searching by pattern, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
+\code{\link[=DESCRIPTION]{DESCRIPTION()}} for searching by pattern, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
 }

@@ -1,7 +1,7 @@
 #' Choose table versions and column filters for API queries in an app
 #'
 #' Opens [codeminer::codeminer_config_app()] with the tables the API serves,
-#' read from its `/metadata` endpoint, and the API's URL in the header. The
+#' read from its `/metadata` endpoint, and the API's host in the header. The
 #' app sets the `codeminer.lookup_version`, `codeminer.relationship_version`,
 #' `codeminer.map_version` and `codeminer.col_filters` options, which the
 #' client functions read, so its choices apply to every later query in the
@@ -35,13 +35,9 @@ codeminer_config_app <- function(
       "i" = "Update it with {.code pak::pak(\"codeminer-io/codeminer\")}."
     ))
   }
-  metadata <- get_codeminer_metadata(
-    type = c("lookup", "mapping", "relationship"),
-    auth = auth
-  )
   codeminer::codeminer_config_app(
-    metadata = metadata,
-    source = api_url(),
+    metadata = api_table_metadata(auth),
+    source = api_source_label(),
     launch = launch
   )
 }

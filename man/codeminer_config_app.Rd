@@ -20,7 +20,7 @@ invisibly; otherwise the app.
 }
 \description{
 Opens \code{\link[codeminer:codeminer_config_app]{codeminer::codeminer_config_app()}} with the tables the API serves,
-read from its \verb{/metadata} endpoint, and the API's URL in the header. The
+read from its \verb{/metadata} endpoint, and the API's host in the header. The
 app sets the \code{codeminer.lookup_version}, \code{codeminer.relationship_version},
 \code{codeminer.map_version} and \code{codeminer.col_filters} options, which the
 client functions read, so its choices apply to every later query in the
