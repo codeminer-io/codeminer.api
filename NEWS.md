@@ -16,7 +16,7 @@
 
 * `codeminer_config_app()` shows the API's host in its header, rather than its
   full URL, which also becomes the source recorded in the settings files it
-  saves.
+  saves. Those files also record the build of the API's database.
 
 * Client functions now default their arguments from the same R options as
   `codeminer`, so one set of options drives both packages: `codeminer.code_type`,

@@ -15,8 +15,6 @@ test_that("the /database handler describes the database build", {
   # Run the handler in this process, where the dev source is loaded
   old_plan <- future::plan(future::sequential)
   withr::defer(future::plan(old_plan))
-  withr::defer(rm(list = ls(.api_env), envir = .api_env))
-  rm(list = ls(.api_env), envir = .api_env)
 
   pr <- plumber::pr()
   add_database_endpoint(pr)
@@ -39,14 +37,7 @@ test_that("the /database handler describes the database build", {
   # The dummy database is stamped when it is built
   expect_true(rlang::is_string(database$built_at))
   expect_true(rlang::is_string(database$schema_version))
-  # The server's own options cannot change the description
-  expect_identical(
-    withr::with_options(
-      list(codeminer.lookup_version = c(nonexistent = "v1")),
-      database_description()
-    ),
-    database
-  )
+  expect_identical(database, codeminer::get_database_description())
 })
 
 test_that("settings files round-trip through the API", {

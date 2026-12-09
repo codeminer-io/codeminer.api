@@ -1,7 +1,9 @@
 #' Choose table versions and column filters for API queries in an app
 #'
 #' Opens [codeminer::codeminer_config_app()] with the tables the API serves,
-#' read from its `/metadata` endpoint, and the API's host in the header. The
+#' read from its `/metadata` endpoint, and the API's host in the header.
+#' Settings files saved from the app record the API's host and the build of
+#' the database it serves (see [get_database_description()]). The
 #' app sets the `codeminer.lookup_version`, `codeminer.relationship_version`,
 #' `codeminer.map_version` and `codeminer.col_filters` options, which the
 #' client functions read, so its choices apply to every later query in the
@@ -29,7 +31,7 @@ codeminer_config_app <- function(
   auth = auth_current()
 ) {
   rlang::check_installed("shiny", reason = "to run the configuration app.")
-  if (!"metadata" %in% names(formals(codeminer::codeminer_config_app))) {
+  if (!"database" %in% names(formals(codeminer::codeminer_config_app))) {
     cli::cli_abort(c(
       "The installed codeminer is too old to configure API queries.",
       "i" = "Update it with {.code pak::pak(\"codeminer-io/codeminer\")}."
@@ -38,6 +40,7 @@ codeminer_config_app <- function(
   codeminer::codeminer_config_app(
     metadata = api_table_metadata(auth),
     source = api_source_label(),
+    database = get_database_description(auth = auth),
     launch = launch
   )
 }

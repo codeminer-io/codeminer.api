@@ -704,43 +704,11 @@ add_database_endpoint <- function(pr) {
   pr$handle(
     method = "GET",
     path = "/database",
-    handler = codeminer_handler_factory(function() database_description())
+    handler = codeminer_handler_factory(function() {
+      codeminer::get_database_description()
+    })
   )
   pr
-}
-
-#' The database build, as settings files record it
-#'
-#' codeminer does not export its reader for the `_db_metadata` record, so this
-#' writes a settings file for the connected database and reads back its
-#' provenance, using exported functions only. The four settings options are
-#' cleared while writing, so server-side options cannot make it fail. Cached
-#' for the life of the worker process, which keeps its database attached.
-#' @return A named list of strings; an empty named list if nothing is recorded.
-#' @keywords internal
-#' @noRd
-database_description <- function() {
-  if (is.null(.api_env$database)) {
-    path <- tempfile(fileext = ".json")
-    old <- options(
-      codeminer.lookup_version = NULL,
-      codeminer.relationship_version = NULL,
-      codeminer.map_version = NULL,
-      codeminer.col_filters = NULL
-    )
-    on.exit(
-      {
-        options(old)
-        unlink(path)
-      },
-      add = TRUE
-    )
-    suppressMessages(codeminer::write_codeminer_settings(path))
-    database <- codeminer::read_codeminer_settings(path)$provenance$database
-    # A named empty list serialises as `{}`, not `[]`
-    .api_env$database <- database %||% rlang::set_names(list(), character())
-  }
-  .api_env$database
 }
 
 #' Add test endpoint for validating condition behaviour
