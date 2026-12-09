@@ -1,0 +1,41 @@
+# Workflow derived from https://github.com/posit-dev/setup-air/tree/main/examples
+
+# Uses `pull_request`, not `pull_request_target`: GitHub restricts
+# `pull_request_target` on public repositories by default, and it would run
+# with write access on code from forks. A PR from a fork gets a read-only
+# token, so it cannot post suggestions and the job is skipped; lint still runs.
+on:
+  pull_request:
+
+name: format-suggest
+
+# Only run actions on the most recent push to a branch
+concurrency:
+  group: "${{ github.workflow }}-${{ github.head_ref }}"
+  cancel-in-progress: true
+
+jobs:
+  format-suggest:
+    name: format-suggest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Required to push suggestion comments to the PR
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install
+        uses: posit-dev/setup-air@v1
+
+      - name: Format
+        run: air format .
+
+      - name: Suggest
+        uses: reviewdog/action-suggester@v1
+        with:
+          level: error
+          fail_level: error
+          tool_name: air

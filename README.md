@@ -5,6 +5,11 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/codeminer-io/codeminer.api/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/codeminer-io/codeminer.api/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/codeminer-io/codeminer.api/workflows/pkgdown/badge.svg)](https://github.com/codeminer-io/codeminer.api/actions)
+[![Project Status: WIP – Initial development is in progress, but there
+has not yet been a stable, usable release suitable for the
+public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 <!-- badges: end -->
 
 `codeminer.api` provides a REST API wrapper for the
@@ -12,6 +17,9 @@
 enabling access to clinical code mappings through HTTP endpoints. It
 also provides R client functions with the same names as the `codeminer`
 query functions, which run each query on an API server.
+
+The documentation website is at
+<https://codeminer-io.github.io/codeminer.api/>.
 
 ## Installation
 
@@ -96,7 +104,7 @@ read_codeminer_settings(path)
 #> Settings as set:
 #>   lookup_version: ICD-10 = UKB v4
 #> Resolved: versions for 21 tables (applied with `pinned = TRUE`)
-#> Written 2026-12-09T12:23:18Z from 127.0.0.1:8888 with codeminer 0.2.0
+#> Written 2026-12-09T13:36:46Z from 127.0.0.1:8888 with codeminer 0.2.0
 
 # In a recipe's setup block
 use_codeminer_settings(path)

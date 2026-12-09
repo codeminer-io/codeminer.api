@@ -1,5 +1,9 @@
 # codeminer.api (development version)
 
+* The package now has a documentation website,
+  <https://codeminer-io.github.io/codeminer.api/>, built with pkgdown, and runs
+  R CMD check, lint and formatting checks on GitHub Actions.
+
 * Settings files work over the API. `write_codeminer_settings()` and
   `use_codeminer_settings()` wrap the functions of the same names in
   `codeminer`, taking the tables from the API's metadata, so a file can be

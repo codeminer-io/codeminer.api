@@ -4,16 +4,56 @@ template:
 
 navbar:
   structure:
-    left: [home, intro, reference, articles]
+    left: [home, intro, reference, articles, news]
   components:
     intro:
       text: "Get started"
       href: articles/codeminer.api.html
 
+reference:
+  - title: "Running the API"
+    contents:
+      - run_codeminer_api
+      - create_codeminer_api
+      - check_api_connection
+  - title: "Client: codelist queries"
+    desc: >
+      Each function runs the `codeminer` function of the same name on an API
+      server.
+    contents:
+      - DESCRIPTION
+      - CODES
+      - CODES_LIKE
+      - CHILDREN
+      - PARENTS
+      - N_CHILDREN
+      - N_PARENTS
+      - MAP
+      - get_relationship_tree
+  - title: "Client: attributes and relationship types"
+    contents:
+      - ATTRIBUTES_FOR
+      - HAS_ATTRIBUTES
+      - RELATIONSHIP_TYPES
+      - RELATIONSHIP_TYPES_FROM
+      - RELATIONSHIP_TYPES_TO
+  - title: "Client: metadata and settings"
+    contents:
+      - get_codeminer_metadata
+      - get_database_description
+      - codeminer_config_app
+      - settings_file
+  - title: "Authentication"
+    contents:
+      - auth_use
+      - auth_current
+      - auth_strategies
+
 articles:
   - title: "Getting started"
     contents:
       - codeminer.api
+      - authenticated-requests
   - title: "Developer guide"
     contents:
       - developer-guide
