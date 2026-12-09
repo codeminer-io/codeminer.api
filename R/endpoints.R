@@ -692,6 +692,27 @@ add_metadata_endpoint <- function(pr) {
   pr
 }
 
+#' Add database endpoint to API router
+#'
+#' Adds a GET endpoint at `/database` that describes the build of the
+#' database the API serves: the `_db_metadata` record's `built_at`,
+#' `schema_version`, `built_with_codeminer_version` and `built_with_sha`.
+#' Fields the database does not record are left out.
+#'
+#' @param pr A plumber router object
+#' @return The modified plumber router
+#' @keywords internal
+add_database_endpoint <- function(pr) {
+  pr$handle(
+    method = "GET",
+    path = "/database",
+    handler = codeminer_handler_factory(function() {
+      codeminer::get_database_description()
+    })
+  )
+  pr
+}
+
 #' Add test endpoint for validating condition behaviour
 #'
 #' This endpoint is **not** included in the normal API.

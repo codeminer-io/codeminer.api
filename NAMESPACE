@@ -28,12 +28,17 @@ export(codeminer_config_app)
 export(create_codeminer_api)
 export(default_auth)
 export(get_codeminer_metadata)
+export(get_database_description)
 export(get_relationship_tree)
+export(read_codeminer_settings)
 export(run_codeminer_api)
 export(run_codeminer_api_foreground)
+export(use_codeminer_settings)
 export(with_col_filters)
 export(with_type)
+export(write_codeminer_settings)
 importFrom(codeminer,
+  read_codeminer_settings,
   with_col_filters,
   with_type
 )

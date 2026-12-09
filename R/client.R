@@ -752,6 +752,38 @@ get_codeminer_metadata <- function(
   })
 }
 
+#' Describe the database the API serves
+#'
+#' Returns the build of the database behind the API, from its `_db_metadata`
+#' record. Settings files written with [write_codeminer_settings()] record it,
+#' so [use_codeminer_settings()] can say when a file was written against
+#' another build.
+#'
+#' @inheritParams get_codeminer_metadata
+#' @return A named list with any of `built_at`, `schema_version`,
+#'   `built_with_codeminer_version` and `built_with_sha`, each a string.
+#'   Fields the database does not record are left out, so an empty list means
+#'   the database records no build.
+#'
+#' @examples
+#' \dontrun{
+#' get_database_description()
+#' }
+#'
+#' @seealso [get_codeminer_metadata()] for the tables the database holds.
+#' @export
+get_database_description <- function(
+  .return_raw = FALSE,
+  auth = auth_current()
+) {
+  api_request(
+    endpoint = "/database",
+    .return_raw = .return_raw,
+    .parse_result = \(result) as.list(result %||% list()),
+    auth = auth
+  )
+}
+
 #' Internal client wrapper for condition testing endpoint
 #'
 #' Not exported. Used only in unit tests.

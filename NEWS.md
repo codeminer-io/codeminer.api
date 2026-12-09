@@ -1,5 +1,23 @@
 # codeminer.api (development version)
 
+* Settings files work over the API. `write_codeminer_settings()` and
+  `use_codeminer_settings()` wrap the functions of the same names in
+  `codeminer`, taking the tables from the API's metadata, so a file can be
+  written, checked (including with `strict = TRUE`) and applied (including with
+  `pinned = TRUE`) without a local database. `read_codeminer_settings()` is
+  re-exported from `codeminer`. Files record the API's host as their source,
+  never its full URL.
+
+* New `GET /database` endpoint and `get_database_description()` client
+  function, describing the build of the database the API serves (`built_at`,
+  `schema_version`, `built_with_codeminer_version`, `built_with_sha`). Settings
+  files record it, so `use_codeminer_settings()` says when a file was written
+  against another build.
+
+* `codeminer_config_app()` shows the API's host in its header, rather than its
+  full URL, which also becomes the source recorded in the settings files it
+  saves. Those files also record the build of the API's database.
+
 * `run_codeminer_api(background = TRUE)` now waits until the server answers
   its `/health` endpoint before returning, rather than for half a second, so
   queries can follow straight away. A new `timeout` argument (60 seconds by
