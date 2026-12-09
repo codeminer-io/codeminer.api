@@ -11,7 +11,8 @@ A plumber router object with all endpoints configured
 }
 \description{
 Constructs a plumber API router with all CodeMiner endpoints attached.
-This function composes the API by calling individual endpoint helper functions.
+This function composes the API by calling individual endpoint helper
+functions.
 }
 \details{
 This function is primarily used internally by \code{\link[=run_codeminer_api]{run_codeminer_api()}}, but is

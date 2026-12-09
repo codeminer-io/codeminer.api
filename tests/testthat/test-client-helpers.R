@@ -73,7 +73,7 @@ test_that("api_request sends POST when body_params is provided", {
   local_mocked_bindings(
     resp_body_json = function(
       resp,
-      simplifyVector = FALSE,
+      simplifyVector = FALSE, # nolint: object_name_linter.
       bigint_as_char = FALSE
     ) {
       list(
@@ -112,7 +112,7 @@ test_that("api_request sends GET when body_params is NULL", {
   local_mocked_bindings(
     resp_body_json = function(
       resp,
-      simplifyVector = FALSE,
+      simplifyVector = FALSE, # nolint: object_name_linter.
       bigint_as_char = FALSE
     ) {
       list(
@@ -150,7 +150,7 @@ test_that("api_request wraps result as codeminer_codelist", {
   local_mocked_bindings(
     resp_body_json = function(
       resp,
-      simplifyVector = FALSE,
+      simplifyVector = FALSE, # nolint: object_name_linter.
       bigint_as_char = FALSE
     ) {
       list(
@@ -211,9 +211,10 @@ test_that("check_api_connection returns TRUE for successful connection", {
         list(
           status_code = 200,
           headers = list(`content-type` = "application/json"),
-          body = charToRaw(
-            '{"status": "ok", "service": "codeminer-api", "version": "0.0.0.9001"}'
-          )
+          body = charToRaw(paste0(
+            '{"status": "ok", "service": "codeminer-api", ',
+            '"version": "0.0.0.9001"}'
+          ))
         ),
         class = "httr2_response"
       )
@@ -253,14 +254,14 @@ test_that("check_api_connection returns FALSE for failed connection", {
   expect_false(result)
 })
 
-test_that("convert_captured_message_to_cli_message_vector recreates cli vector", {
+test_that("captured_message_bullets recreates cli vector", {
   # JSON cannot have duplicate keys, so names for `list(i = "x", i = "y")` get
   # adjusted during serialisation to JSON
   captured <- list("i.1" = "Hello", "i.2" = "World")
 
-  # convert_captured_message_to_cli_message_vector() takes the first letter of
+  # captured_message_bullets() takes the first letter of
   # each name
-  out <- convert_captured_message_to_cli_message_vector(captured)
+  out <- captured_message_bullets(captured)
 
   expect_equal(out, c("i" = "Hello", "i" = "World"))
 })

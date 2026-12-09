@@ -10,8 +10,8 @@ COPY DESCRIPTION /tmp/codeminer.api/DESCRIPTION
 
 # Resolve system dependencies for the full dep tree (including GitHub Remotes)
 # and install them via apt. pak queries Posit Package Manager and walks
-# Remotes recursively, so transitive sysreqs (e.g. zlib for haven, which
-# reaches us via codeminer -> ukbwranglr) are captured.
+# Remotes recursively, so transitive sysreqs (e.g. libcurl for httr2, which
+# codeminer also uses) are captured.
 RUN Rscript -e 'cat(pak::pkg_sysreqs("deps::/tmp/codeminer.api")$install_scripts, sep = "\n", file = "/tmp/sysreqs.sh")' \
  && cat /tmp/sysreqs.sh \
  && apt-get update \

@@ -21,7 +21,6 @@ test_that("codeminer_config_app() builds the app from the API's metadata", {
       bg$kill()
     }
   })
-  Sys.sleep(2)
   if (!bg$is_alive()) {
     fail(sprintf("Background process failed. Stderr: %s", bg$read_all_error()))
   }
@@ -60,7 +59,7 @@ test_that("codeminer_config_app() builds the app from the API's metadata", {
     # Saved files record the API's host and the build of its database
     saved <- codeminer::read_codeminer_settings(output$save)
     expect_identical(saved$provenance$source, "127.0.0.1:8893")
-    expect_identical(
+    expect_mapequal(
       saved$provenance$database,
       codeminer::get_database_description()
     )

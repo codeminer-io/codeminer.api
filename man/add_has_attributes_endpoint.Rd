@@ -13,6 +13,7 @@ add_has_attributes_endpoint(pr)
 The modified plumber router
 }
 \description{
-Adds a POST endpoint at \verb{/HAS_ATTRIBUTES} that wraps \code{codeminer::HAS_ATTRIBUTES()}.
+Adds a POST endpoint at \verb{/HAS_ATTRIBUTES} that wraps
+\code{codeminer::HAS_ATTRIBUTES()}.
 }
 \keyword{internal}

@@ -13,6 +13,7 @@ add_attributes_for_endpoint(pr)
 The modified plumber router
 }
 \description{
-Adds a POST endpoint at \verb{/ATTRIBUTES_FOR} that wraps \code{codeminer::ATTRIBUTES_FOR()}.
+Adds a POST endpoint at \verb{/ATTRIBUTES_FOR} that wraps
+\code{codeminer::ATTRIBUTES_FOR()}.
 }
 \keyword{internal}

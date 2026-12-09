@@ -79,7 +79,8 @@ test_that("settings files round-trip through the API", {
   expect_s3_class(settings, "codeminer_settings")
   expect_identical(settings$description, "API test")
   expect_identical(settings$provenance$source, "127.0.0.1:8894")
-  expect_identical(settings$provenance$database, database)
+  # Writers sort keys, so compare regardless of order
+  expect_mapequal(settings$provenance$database, database)
   expect_identical(settings$settings$lookup_version, c(api_ver = "v0"))
   expect_identical(settings$resolved$lookup_version[["api_ver"]], "v0")
 

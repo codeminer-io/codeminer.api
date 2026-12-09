@@ -10,7 +10,8 @@
 #' - **Unexpected backend errors** (e.g., internal bugs, database issues)
 #'   -> handled by `format_backend_error.default()`
 #'
-#' - **Expected user-facing CodeMiner errors** raised via [codeminer::codeminer_abort()]
+#' - **Expected user-facing CodeMiner errors** raised via
+#'   [codeminer::codeminer_abort()]
 #'   -> handled by `format_backend_error.codeminer_error()`
 #'
 #' Warnings and messages are handled separately by `codeminer_handle()` (via
@@ -57,9 +58,11 @@ format_backend_error <- function(e) {
 #'
 #' @return A list containing `status` (500), and the client-facing payload:
 #'   - `error_type` (always "Backend Error")
-#'   - `error_message` (a named list containing the plain error message with name "x")
+#'   - `error_message` (a named list containing the plain error message with
+#'     name "x")
 #'
 #' @keywords internal
+#' @exportS3Method
 #' @noRd
 format_backend_error.default <- function(e) {
   warning(
@@ -82,7 +85,8 @@ format_backend_error.default <- function(e) {
 #' user-facing validation failures (e.g. invalid arguments, malformed inputs).
 #'
 #' Behaviour:
-#' - **Does not log** a server warning (avoids log noise for anticipated errors).
+#' - **Does not log** a server warning (avoids log noise for anticipated
+#'   errors).
 #' - Sets HTTP status 422.
 #' - Extracts the structured CLI message vector stored in the condition's
 #'   `cli_message` attribute. This allows the client wrappers to faithfully
@@ -100,15 +104,16 @@ format_backend_error.default <- function(e) {
 #'   - `error_message` – the stored CLI message vector (as a named list)
 #'
 #' @keywords internal
+#' @exportS3Method
 #' @noRd
 format_backend_error.codeminer_error <- function(e) {
   list(
     status = 422,
-    # Send the codeminer-specific class chain (drop the base R condition classes,
-    # which cli_abort re-adds client-side) so client errors mirror codeminer's
-    # native condition classes.
+    # Send the codeminer-specific class chain (drop the base R condition
+    # classes, which cli_abort re-adds client-side) so client errors mirror
+    # codeminer's native condition classes.
     error_type = setdiff(class(e), c("rlang_error", "error", "condition")),
-    # Extract original cli message specification vector - preserves "x", "i", "" names
+    # The original cli message vector, keeping its "x", "i" and "" names
     error_message = as.list(e$cli_message)
   )
 }
@@ -192,7 +197,7 @@ codeminer_handle <- function(expr) {
       # format errors and set `error_response_class`
       error_response <- format_backend_error(e)
       class(error_response) <- error_response_class
-      return(error_response)
+      error_response
     }
   )
 
@@ -265,7 +270,10 @@ codeminer_handler_factory <- function(f) {
           # request hanging on an unhandled rejection.
           res$status <- 500
           list(
-            error = list(error_type = "Backend Error", error_message = list(x = conditionMessage(e))),
+            error = list(
+              error_type = "Backend Error",
+              error_message = list(x = conditionMessage(e))
+            ),
             warnings = list("Warnings: 0"),
             messages = list("Messages: 0")
           )

@@ -410,7 +410,8 @@ add_n_parents_endpoint <- function(pr) {
 
 #' Add ATTRIBUTES_FOR endpoint to API router
 #'
-#' Adds a POST endpoint at `/ATTRIBUTES_FOR` that wraps `codeminer::ATTRIBUTES_FOR()`.
+#' Adds a POST endpoint at `/ATTRIBUTES_FOR` that wraps
+#' `codeminer::ATTRIBUTES_FOR()`.
 #'
 #' @param pr A plumber router object
 #' @return The modified plumber router
@@ -448,7 +449,8 @@ add_attributes_for_endpoint <- function(pr) {
 
 #' Add HAS_ATTRIBUTES endpoint to API router
 #'
-#' Adds a POST endpoint at `/HAS_ATTRIBUTES` that wraps `codeminer::HAS_ATTRIBUTES()`.
+#' Adds a POST endpoint at `/HAS_ATTRIBUTES` that wraps
+#' `codeminer::HAS_ATTRIBUTES()`.
 #'
 #' @param pr A plumber router object
 #' @return The modified plumber router

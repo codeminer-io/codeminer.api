@@ -26,8 +26,6 @@ test_that("Client functions outputs match equivalent codeminer functions", {
     }
   })
 
-  Sys.sleep(2)
-
   if (!bg$is_alive()) {
     fail(sprintf(
       "Background process failed. Stderr: %s",
@@ -420,25 +418,7 @@ test_that("messages propagate identically", {
     if (bg$is_alive()) bg$kill()
   })
 
-  # --- Wait for server ---
-  api_up <- FALSE
-  for (i in 1:20) {
-    # up to ~4 seconds
-    Sys.sleep(0.2)
-    try(
-      {
-        httr2::request("http://127.0.0.1:8893/health") |>
-          httr2::req_timeout(0.5) |>
-          httr2::req_perform()
-        api_up <- TRUE
-        break
-      },
-      silent = TRUE
-    )
-  }
-  if (!api_up) {
-    fail("Failed to start API on port 8893")
-  }
+  wait_for_api(bg, "http://127.0.0.1:8893", timeout = 30)
 
   withr::local_options(codeminer.api.url = "http://127.0.0.1:8893")
 

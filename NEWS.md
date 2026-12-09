@@ -18,6 +18,12 @@
   full URL, which also becomes the source recorded in the settings files it
   saves. Those files also record the build of the API's database.
 
+* `run_codeminer_api(background = TRUE)` now waits until the server answers
+  its `/health` endpoint before returning, rather than for half a second, so
+  queries can follow straight away. A new `timeout` argument (60 seconds by
+  default) bounds the wait; if the server dies or does not answer in time, the
+  process is stopped and the error includes its output.
+
 * Client functions now default their arguments from the same R options as
   `codeminer`, so one set of options drives both packages: `codeminer.code_type`,
   `codeminer.lookup_version`, `codeminer.relationship_version`,

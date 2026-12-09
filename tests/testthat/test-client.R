@@ -370,7 +370,7 @@ test_that("ATTRIBUTES_FOR calls correct endpoint with POST body", {
   expect_equal(api_request_calls[[1]]$body_params$relationship_types, c("Is a"))
 })
 
-test_that("ATTRIBUTES_FOR normalises data frame relationship_types to character", {
+test_that("ATTRIBUTES_FOR makes data frame relationship_types character", {
   api_request_calls <- list()
 
   local_mocked_bindings(
@@ -514,9 +514,12 @@ test_that("MAP calls correct endpoint with POST body", {
 test_that("get_codeminer_metadata calls correct endpoint with query params", {
   api_request_calls <- list()
 
-  # get_codeminer_metadata uses .return_raw = TRUE internally, so mock must return
-  # a real httr2 response. We use httr2::response() to build one.
-  mock_json <- '{"result":{"code_type":["ICD-10"],"lookup_version":["v0"]},"warnings":[["Warnings: 0"]],"messages":[["Messages: 0"]]}'
+  # get_codeminer_metadata uses .return_raw = TRUE internally, so the mock
+  # must return a real httr2 response. We use httr2::response() to build one.
+  mock_json <- paste0(
+    '{"result":{"code_type":["ICD-10"],"lookup_version":["v0"]},',
+    '"warnings":[["Warnings: 0"]],"messages":[["Messages: 0"]]}'
+  )
 
   mock_response <- httr2::response(
     status_code = 200L,

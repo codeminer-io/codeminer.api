@@ -75,5 +75,6 @@ DESCRIPTION(pattern = "asthma", type = "icd10")
 
 }
 \seealso{
-\code{\link[=CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
+\code{\link[=CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}}
+for diagnostics
 }
