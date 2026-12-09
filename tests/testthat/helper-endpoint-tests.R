@@ -39,7 +39,7 @@ test_endpoint_addition <- function(
   endpoint_name,
   expected_path
 ) {
-  test_that(
+  testthat::test_that(
     cli::format_inline(
       "{endpoint_name} adds endpoint to router and returns modified router"
     ),
@@ -51,20 +51,20 @@ test_endpoint_addition <- function(
       pr_modified <- endpoint_function(pr)
 
       # Check that we got a router back
-      expect_s3_class(pr_modified, "Plumber")
+      testthat::expect_s3_class(pr_modified, "Plumber")
 
       # Check that the endpoint was added
       routes <- pr_modified$routes
-      expect_true(length(routes) > 0)
+      testthat::expect_true(length(routes) > 0)
 
       # Check that the specific endpoint path exists
       paths <- vapply(routes, function(route) route$path, character(1))
-      expect_true(
+      testthat::expect_true(
         expected_path %in% paths
       )
 
       # Should be the same object (modified in place and returned)
-      expect_identical(pr, pr_modified)
+      testthat::expect_identical(pr, pr_modified)
     }
   )
 }

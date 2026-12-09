@@ -10,6 +10,7 @@ run_codeminer_api(
   background = FALSE,
   docs = TRUE,
   quiet = FALSE,
+  timeout = 60,
   ...
 )
 }
@@ -25,6 +26,9 @@ When TRUE, returns a process handle that can be used to manage the server.}
 
 \item{quiet}{Logical. Suppress startup messages? (default FALSE)}
 
+\item{timeout}{In background mode, how many seconds to wait for the server
+to answer its \verb{/health} endpoint before giving up (default 60).}
+
 \item{...}{Additional arguments passed to \code{\link[plumber:pr_run]{plumber::pr_run()}}}
 }
 \value{
@@ -39,7 +43,12 @@ The API exposes CodeMiner functionality as REST endpoints.
 }
 \section{Background Mode}{
 
-When \code{background = TRUE}, the function returns a process handle with methods:
+When \code{background = TRUE}, the function waits until the server answers its
+\verb{/health} endpoint, so queries can be sent as soon as it returns. If the
+process dies, or the server does not answer within \code{timeout} seconds, it
+stops the process and gives an error that includes the server's output.
+
+The process handle it returns has these methods:
 \itemize{
 \item \verb{$is_alive()} - Check if the server is still running
 \item \verb{$kill()} - Stop the server

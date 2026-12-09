@@ -1,7 +1,8 @@
 #' Create CodeMiner API router
 #'
 #' Constructs a plumber API router with all CodeMiner endpoints attached.
-#' This function composes the API by calling individual endpoint helper functions.
+#' This function composes the API by calling individual endpoint helper
+#' functions.
 #'
 #' This function is primarily used internally by [run_codeminer_api()], but is
 #' exported so it can be accessed by background processes and for advanced users

@@ -26,7 +26,8 @@
 #' DESCRIPTION(pattern = "asthma", type = "icd10")
 #' }
 #'
-#' @seealso [CODES()] for looking up specific codes, [check_api_connection()] for diagnostics
+#' @seealso [CODES()] for looking up specific codes, [check_api_connection()]
+#'   for diagnostics
 #' @export
 DESCRIPTION <- function(
   pattern,
@@ -65,7 +66,8 @@ DESCRIPTION <- function(
 #' CODES("J45", "E11", type = "icd10")
 #' }
 #'
-#' @seealso [DESCRIPTION()] for searching by pattern, [check_api_connection()] for diagnostics
+#' @seealso [DESCRIPTION()] for searching by pattern,
+#'   [check_api_connection()] for diagnostics
 #' @export
 CODES <- function(
   ...,

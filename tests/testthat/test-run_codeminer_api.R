@@ -48,3 +48,66 @@ test_that("run_codeminer_api_foreground validates database file exists", {
     "Database file not found"
   )
 })
+
+# A stand-in for a callr process handle
+fake_process <- function(alive = TRUE, stderr = "boom {not cli}") {
+  state <- new.env()
+  state$alive <- alive
+  state$killed <- FALSE
+  list(
+    is_alive = function() state$alive,
+    kill = function() {
+      state$alive <- FALSE
+      state$killed <- TRUE
+    },
+    read_all_error = function() stderr,
+    state = state
+  )
+}
+
+test_that("wait_for_api() reports a server that died, with its output", {
+  bg <- fake_process(alive = FALSE)
+  expect_error(
+    wait_for_api(bg, "http://127.0.0.1:1", timeout = 5),
+    "stopped before it was ready"
+  )
+  expect_error(
+    wait_for_api(bg, "http://127.0.0.1:1", timeout = 5),
+    "boom {not cli}",
+    fixed = TRUE
+  )
+})
+
+test_that("wait_for_api() gives up after the timeout and stops the server", {
+  bg <- fake_process()
+  expect_error(
+    wait_for_api(bg, "http://127.0.0.1:1", timeout = 0.3, interval = 0.1),
+    "did not answer within 0.3 seconds"
+  )
+  expect_true(bg$state$killed)
+})
+
+test_that("wait_for_api() checks its timeout", {
+  expect_error(
+    wait_for_api(fake_process(), "http://127.0.0.1:1", timeout = "soon"),
+    "must be a single number"
+  )
+})
+
+test_that("local_api_url() reaches a server listening on every interface", {
+  expect_identical(local_api_url("0.0.0.0", 8000), "http://127.0.0.1:8000")
+  expect_identical(local_api_url("127.0.0.1", 9000), "http://127.0.0.1:9000")
+})
+
+test_that("run_codeminer_api(background = TRUE) returns once ready", {
+  skip_on_cran()
+  skip_if_not_installed("callr")
+
+  bg <- run_codeminer_api(port = 8896, background = TRUE, quiet = TRUE)
+  withr::defer(if (bg$is_alive()) bg$kill())
+  withr::defer(options(codeminer.api.url = NULL))
+
+  # No wait: the server answers straight away
+  resp <- httr2::req_perform(httr2::request("http://127.0.0.1:8896/health"))
+  expect_identical(httr2::resp_status(resp), 200L)
+})

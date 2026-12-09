@@ -44,7 +44,7 @@ table-keyed list — top-level names \code{lookup} / \code{relationship} /
 e.g. \code{list(lookup = list("SNOMED CT" = list(active_concept = "1")))}.
 Each table entry replaces that table's default filters wholesale and
 reaches every table the query touches (e.g. both the mapping table and
-the target lookup for \code{\link[codeminer:MAP]{MAP()}}). See \code{codeminer::CODES()} for full
+the target lookup for \code{\link[=MAP]{MAP()}}). See \code{codeminer::CODES()} for full
 details of the accepted forms.
 
 Defaults from the \code{codeminer.col_filters} option, which takes the same
@@ -75,5 +75,6 @@ DESCRIPTION(pattern = "asthma", type = "icd10")
 
 }
 \seealso{
-\code{\link[codeminer:CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}} for diagnostics
+\code{\link[=CODES]{CODES()}} for looking up specific codes, \code{\link[=check_api_connection]{check_api_connection()}}
+for diagnostics
 }

@@ -21,7 +21,6 @@ test_that("codeminer_config_app() builds the app from the API's metadata", {
       bg$kill()
     }
   })
-  Sys.sleep(2)
   if (!bg$is_alive()) {
     fail(sprintf("Background process failed. Stderr: %s", bg$read_all_error()))
   }

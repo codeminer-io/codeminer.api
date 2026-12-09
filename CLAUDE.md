@@ -85,7 +85,8 @@ Nothing to hand-maintain — a new endpoint appears automatically once registere
 
 - UK English in prose/docs.
 - Keep comments terse.
-- Run `air format .` before committing; keep `lintr::lint_package()` clean (the
-  `add_<long_name>_endpoint` `object_length` lint is a tolerated exception).
+- Run `air format .` before committing; keep `lintr::lint_package()` clean.
+  `.lintr` allows SHOUTY names and names up to 40 characters, for the codelist
+  verbs and the `add_<long_name>_endpoint` adders.
 - Bump the dev version in `DESCRIPTION` per PR.
 - Do **not** reference downstream repos anywhere (commits, comments, PR bodies).

@@ -2,7 +2,7 @@ test_that("API endpoints respond correctly in background mode", {
   skip_on_cran()
   skip_if_offline()
 
-  # Database is set up by tests/testthat/setup.R using codeminer::create_dummy_database()
+  # Database is set up by tests/testthat/setup.R
 
   # Start API in background
   bg <- run_codeminer_api(
@@ -18,9 +18,6 @@ test_that("API endpoints respond correctly in background mode", {
       bg$kill()
     }
   })
-
-  # Give server time to start
-  Sys.sleep(2)
 
   # Check server is running - fail if it died
   if (!bg$is_alive()) {
@@ -158,7 +155,7 @@ test_that("API serves Swagger documentation by default", {
   skip_on_cran()
   skip_if_offline()
 
-  # Database is set up by tests/testthat/setup.R using codeminer::create_dummy_database()
+  # Database is set up by tests/testthat/setup.R
 
   # Start API with docs enabled (default)
   bg <- run_codeminer_api(
@@ -174,8 +171,6 @@ test_that("API serves Swagger documentation by default", {
       bg$kill()
     }
   })
-
-  Sys.sleep(2)
 
   # Check if process is alive, fail if not
   if (!bg$is_alive()) {
@@ -198,7 +193,7 @@ test_that("API can disable Swagger documentation", {
   skip_on_cran()
   skip_if_offline()
 
-  # Database is set up by tests/testthat/setup.R using codeminer::create_dummy_database()
+  # Database is set up by tests/testthat/setup.R
 
   # Start API with docs disabled
   bg <- run_codeminer_api(
@@ -214,8 +209,6 @@ test_that("API can disable Swagger documentation", {
       bg$kill()
     }
   })
-
-  Sys.sleep(2)
 
   # Check if process is alive, fail if not
   if (!bg$is_alive()) {

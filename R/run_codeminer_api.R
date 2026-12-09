@@ -1,7 +1,8 @@
 #' Validate CodeMiner database path
 #'
 #' Internal function to validate that CODEMINER_DB_PATH is set and points to
-#' an existing file. This should eventually be exported from the codeminer package.
+#' an existing file. This should eventually be exported from the codeminer
+#' package.
 #'
 #' @param use_cli Logical. Use cli for nice error messages? (default TRUE)
 #'   Set to FALSE for simpler errors in background processes.
@@ -30,7 +31,7 @@ validate_codeminer_db_path <- function(use_cli = TRUE) {
   if (!file.exists(db_path)) {
     if (use_cli) {
       cli::cli_abort(c(
-        "Database file not found at path specified in {.envvar CODEMINER_DB_PATH}.",
+        "Database file not found at {.envvar CODEMINER_DB_PATH}.",
         "x" = "Path: {.path {db_path}}",
         "i" = "Check that the path is correct and the file exists."
       ))
@@ -96,6 +97,8 @@ run_codeminer_api_foreground <- function(
 #'   When TRUE, returns a process handle that can be used to manage the server.
 #' @param docs Logical. Should Swagger docs be enabled? (default TRUE)
 #' @param quiet Logical. Suppress startup messages? (default FALSE)
+#' @param timeout In background mode, how many seconds to wait for the server
+#'   to answer its `/health` endpoint before giving up (default 60).
 #' @param ... Additional arguments passed to [plumber::pr_run()]
 #'
 #' @return
@@ -103,7 +106,12 @@ run_codeminer_api_foreground <- function(
 #' - In background mode: Returns invisibly a [callr::r_bg] process object
 #'
 #' @section Background Mode:
-#' When `background = TRUE`, the function returns a process handle with methods:
+#' When `background = TRUE`, the function waits until the server answers its
+#' `/health` endpoint, so queries can be sent as soon as it returns. If the
+#' process dies, or the server does not answer within `timeout` seconds, it
+#' stops the process and gives an error that includes the server's output.
+#'
+#' The process handle it returns has these methods:
 #'
 #' - `$is_alive()` - Check if the server is still running
 #' - `$kill()` - Stop the server
@@ -152,6 +160,7 @@ run_codeminer_api <- function(
   background = FALSE,
   docs = TRUE,
   quiet = FALSE,
+  timeout = 60,
   ...
 ) {
   if (background) {
@@ -184,7 +193,7 @@ run_codeminer_api <- function(
     # CI is unaffected because it installs the package before testing.
     bg <- callr::r_bg(
       func = function(host, port, docs, quiet, ...) {
-        # Call the foreground function (which does validation, builds router, runs API)
+        # The foreground function validates, builds the router and runs the API
         codeminer.api::run_codeminer_api_foreground(
           host = host,
           port = port,
@@ -210,21 +219,10 @@ run_codeminer_api <- function(
       supervise = TRUE
     )
 
-    # Give process a moment to start and check if it's alive
-    Sys.sleep(0.5)
-
-    if (!bg$is_alive()) {
-      err_output <- bg$read_all_error()
-      cli::cli_abort(c(
-        "Failed to start API in background mode.",
-        "x" = "Process died immediately after starting.",
-        "i" = "Error output:",
-        " " = err_output
-      ))
-    }
+    api_url <- paste0("http://", host, ":", port)
+    wait_for_api(bg, local_api_url(host, port), timeout)
 
     # Update client URL option to match the running server
-    api_url <- paste0("http://", host, ":", port)
     options(codeminer.api.url = api_url)
 
     if (!quiet) {
@@ -246,4 +244,82 @@ run_codeminer_api <- function(
     quiet = quiet,
     ...
   )
+}
+
+#' The URL to reach a server on this machine listening on `host`
+#' @keywords internal
+#' @noRd
+local_api_url <- function(host, port) {
+  if (host %in% c("0.0.0.0", "::", "")) {
+    host <- "127.0.0.1"
+  }
+  paste0("http://", host, ":", port)
+}
+
+#' Wait until a background server answers `/health`
+#'
+#' Polls until the server responds, the process dies, or `timeout` seconds
+#' pass. On failure the process is killed and the error includes its output.
+#' @keywords internal
+#' @noRd
+wait_for_api <- function(
+  bg,
+  url,
+  timeout = 60,
+  interval = 0.2,
+  call = rlang::caller_env()
+) {
+  if (!is.numeric(timeout) || length(timeout) != 1 || is.na(timeout)) {
+    cli::cli_abort("{.arg timeout} must be a single number.", call = call)
+  }
+  deadline <- Sys.time() + timeout
+  health <- httr2::request(paste0(url, "/health")) |>
+    httr2::req_timeout(max(1, interval))
+  repeat {
+    if (!bg$is_alive()) {
+      cli::cli_abort(
+        c(
+          "Failed to start API in background mode.",
+          "x" = "The server process stopped before it was ready.",
+          "i" = "Error output:",
+          " " = "{server_output(bg)}"
+        ),
+        call = call
+      )
+    }
+    ready <- tryCatch(
+      {
+        httr2::req_perform(health)
+        TRUE
+      },
+      error = function(e) FALSE
+    )
+    if (ready) {
+      return(invisible(TRUE))
+    }
+    if (Sys.time() > deadline) {
+      bg$kill()
+      cli::cli_abort(
+        c(
+          "Failed to start API in background mode.",
+          "x" = paste(
+            "{.url {url}/health} did not answer within",
+            "{timeout} second{?s}."
+          ),
+          "i" = "The server process has been stopped. Error output:",
+          " " = "{server_output(bg)}"
+        ),
+        call = call
+      )
+    }
+    Sys.sleep(interval)
+  }
+}
+
+#' The stderr of a stopped background server, for error messages
+#' @keywords internal
+#' @noRd
+server_output <- function(bg) {
+  out <- tryCatch(bg$read_all_error(), error = function(e) "")
+  if (nzchar(trimws(out))) out else "(none)"
 }

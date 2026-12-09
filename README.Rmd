@@ -62,18 +62,6 @@ bg <- run_codeminer_api(background = TRUE, port = 8888, quiet = TRUE)
 options(codeminer.api.url = "http://127.0.0.1:8888")
 ```
 
-```{r wait, include = FALSE}
-# The server takes a few seconds to start; wait for it before querying.
-for (i in 1:60) {
-  ok <- tryCatch(
-    httr2::req_perform(httr2::request("http://127.0.0.1:8888/health")),
-    error = function(e) NULL
-  )
-  if (!is.null(ok)) break
-  Sys.sleep(0.5)
-}
-```
-
 ```{r example-query, message = FALSE}
 # Query the API
 DESCRIPTION("asthma", type = "ICD-10")

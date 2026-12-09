@@ -125,7 +125,7 @@ api_request <- function(
       # class chain (cli_abort re-adds the base rlang_error/error/condition).
       cli::cli_abort(
         c(
-          convert_captured_message_to_cli_message_vector(error_list)
+          captured_message_bullets(error_list)
         ),
         class = unlist(parsed$error$error_type),
         call = call
@@ -206,7 +206,7 @@ check_api_connection <- function(url = api_url()) {
         httr2::req_timeout(5) |>
         httr2::req_perform()
 
-      body <- httr2::resp_body_json(response)
+      body <- httr2::resp_body_json(response) # nolint: object_usage_linter.
       cli::cli_alert_success("API is available at {.url {url}}")
       cli::cli_alert_info("Service: {body$service}, Version: {body$version}")
       invisible(TRUE)
@@ -251,16 +251,16 @@ print_captured_warnings_and_messages <- function(resp) {
 #' @keywords internal
 #' @noRd
 replay_captured_condition <- function(captured, base_class, emit) {
-  msg <- convert_captured_message_to_cli_message_vector(captured$message)
+  msg <- captured_message_bullets(captured$message)
   cnd_class <- c(unlist(captured$type, use.names = FALSE), base_class)
   fields <- captured[setdiff(names(captured), c("type", "message"))]
 
   rlang::exec(emit, message = msg, class = cnd_class, !!!fields)
 }
 
-convert_captured_message_to_cli_message_vector <- function(captured_message) {
+captured_message_bullets <- function(captured_message) {
   if (is.null(names(captured_message))) {
-    return(captured_message)
+    captured_message
   } else {
     captured_message |>
       purrr::set_names(\(nm) substr(nm, 1, 1)) |>

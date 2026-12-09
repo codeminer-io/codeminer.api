@@ -52,12 +52,17 @@ test_that("GET endpoints are not modified by post_body_api_spec", {
   expect_true("type" %in% param_names)
 })
 
+# The JSON body schema of a POST endpoint
+body_schema <- function(spec, path) {
+  spec$paths[[path]]$post$requestBody$content$`application/json`$schema
+}
+
 test_that("Schema types are preserved from R defaults", {
   pr <- create_codeminer_api()
   spec <- pr$getApiSpec()
 
   # DESCRIPTION: preferred_description_only should be boolean
-  desc_props <- spec$paths$`/DESCRIPTION`$post$requestBody$content$`application/json`$schema$properties
+  desc_props <- body_schema(spec, "/DESCRIPTION")$properties
   expect_equal(desc_props$preferred_description_only$type, "boolean")
   expect_equal(desc_props$preferred_description_only$default, TRUE)
 
@@ -69,7 +74,7 @@ test_that("Schema types are preserved from R defaults", {
   expect_equal(desc_props$lookup_version$default, "latest")
 
   # N_CHILDREN: depth should be number
-  nc_props <- spec$paths$`/N_CHILDREN`$post$requestBody$content$`application/json`$schema$properties
+  nc_props <- body_schema(spec, "/N_CHILDREN")$properties
   expect_equal(nc_props$depth$type, "number")
   expect_equal(nc_props$depth$default, 1)
 })
@@ -79,11 +84,11 @@ test_that("Required params are marked in schema", {
   spec <- pr$getApiSpec()
 
   # DESCRIPTION: pattern is required (no default)
-  desc_schema <- spec$paths$`/DESCRIPTION`$post$requestBody$content$`application/json`$schema
+  desc_schema <- body_schema(spec, "/DESCRIPTION")
   expect_true("pattern" %in% unlist(desc_schema$required))
 
   # CODES: codes is required
-  codes_schema <- spec$paths$`/CODES`$post$requestBody$content$`application/json`$schema
+  codes_schema <- body_schema(spec, "/CODES")
   expect_true("codes" %in% unlist(codes_schema$required))
 
   # Optional params should not be in required

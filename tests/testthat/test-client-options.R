@@ -4,7 +4,7 @@ local_capture_requests <- function(.env = parent.frame()) {
   calls$body <- NULL
   calls$query <- NULL
 
-  local_mocked_bindings(
+  testthat::local_mocked_bindings(
     api_request = function(query_params = list(), body_params = NULL, ...) {
       calls$body <- body_params
       calls$query <- query_params
@@ -16,7 +16,7 @@ local_capture_requests <- function(.env = parent.frame()) {
   # These tests only look at request bodies, with made-up versions; the
   # local database the test session has connected would otherwise warn that
   # those versions are not registered.
-  local_mocked_bindings(
+  testthat::local_mocked_bindings(
     check_version_option_registered = function(...) TRUE,
     .package = "codeminer",
     .env = .env
