@@ -292,6 +292,14 @@ test_that("Client functions outputs match equivalent codeminer functions", {
     purrr::map_df(direct_lookup, as.character)
   )
 
+  # `is_latest` stays logical through both response shapes
+  expect_type(client_lookup$is_latest, "logical")
+  expect_identical(client_lookup$is_latest, direct_lookup$is_latest)
+  expect_identical(
+    purrr::map(client_meta, "is_latest"),
+    purrr::map(direct_meta, "is_latest")
+  )
+
   # ---- Options -----------
 
   # Unset: the server reports the missing type

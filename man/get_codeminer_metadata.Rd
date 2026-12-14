@@ -22,7 +22,10 @@ If \code{FALSE} (default), parse JSON and return as list of data frames.}
 }
 \value{
 If a single type is requested, a data frame. If multiple types are
-requested, a named list of data frames.
+requested, a named list of data frames. Each has one row per registered
+version of a table, with a logical column \code{is_latest} that is \code{TRUE} on
+the version used when none is chosen (it needs a server running a
+\code{codeminer} that reports it).
 }
 \description{
 Returns metadata about the lookup, mapping, and relationship tables

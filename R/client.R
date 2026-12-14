@@ -685,7 +685,10 @@ get_relationship_tree <- function(
 #'   [auth_current()]; see `vignette("authenticated-requests")`.
 #'
 #' @return If a single type is requested, a data frame. If multiple types are
-#'   requested, a named list of data frames.
+#'   requested, a named list of data frames. Each has one row per registered
+#'   version of a table, with a logical column `is_latest` that is `TRUE` on
+#'   the version used when none is chosen (it needs a server running a
+#'   `codeminer` that reports it).
 #'
 #' @examples
 #' \dontrun{
@@ -735,9 +738,7 @@ get_codeminer_metadata <- function(
       return(tibble::as_tibble(result))
     }
     # Column-oriented list -> data frame
-    return(tibble::as_tibble(
-      purrr::map(result, \(col) purrr::map_chr(col, \(x) x %||% NA_character_))
-    ))
+    return(metadata_columns_to_tibble(result))
   }
 
   # Multiple types: named list of data frames
@@ -745,11 +746,21 @@ get_codeminer_metadata <- function(
     if (is.data.frame(tbl)) {
       tibble::as_tibble(tbl)
     } else {
-      tibble::as_tibble(
-        purrr::map(tbl, \(col) purrr::map_chr(col, \(x) x %||% NA_character_))
-      )
+      metadata_columns_to_tibble(tbl)
     }
   })
+}
+
+# Atomic columns keep their type, so a logical column such as `is_latest`
+# isn't forced to text. Only a list column (one holding JSON nulls) is filled.
+metadata_columns_to_tibble <- function(columns) {
+  tibble::as_tibble(purrr::map(columns, \(col) {
+    if (is.list(col)) {
+      purrr::map_chr(col, \(x) x %||% NA_character_)
+    } else {
+      col
+    }
+  }))
 }
 
 #' Describe the database the API serves
