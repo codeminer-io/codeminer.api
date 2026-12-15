@@ -72,7 +72,10 @@ If <code>FALSE</code> (default), parse JSON and return as list of data frames.</
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If a single type is requested, a data frame. If multiple types are
-requested, a named list of data frames.</p>
+requested, a named list of data frames. Each has one row per registered
+version of a table, with a logical column <code>is_latest</code> that is <code>TRUE</code> on
+the version used when none is chosen (it needs a server running a
+<code>codeminer</code> that reports it).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

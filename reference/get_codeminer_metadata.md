@@ -37,7 +37,10 @@ get_codeminer_metadata(
 ## Value
 
 If a single type is requested, a data frame. If multiple types are
-requested, a named list of data frames.
+requested, a named list of data frames. Each has one row per registered
+version of a table, with a logical column `is_latest` that is `TRUE` on
+the version used when none is chosen (it needs a server running a
+`codeminer` that reports it).
 
 ## See also
 

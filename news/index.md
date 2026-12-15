@@ -2,6 +2,15 @@
 
 ## codeminer.api (development version)
 
+- `GET /metadata` and
+  [`get_codeminer_metadata()`](https://codeminer-io.github.io/codeminer.api/reference/get_codeminer_metadata.md)
+  pass on the `is_latest` column that
+  [`codeminer::get_codeminer_metadata()`](https://codeminer-io.github.io/codeminer/reference/get_codeminer_metadata.html)
+  now returns: `TRUE` on the version of each table that is used when
+  none is chosen. The client keeps it logical; it used to turn every
+  column of a single-type result into text, which failed on a logical
+  column.
+
 - The package now has a documentation website,
   <https://codeminer-io.github.io/codeminer.api/>, built with pkgdown,
   and runs R CMD check, lint and formatting checks on GitHub Actions.
