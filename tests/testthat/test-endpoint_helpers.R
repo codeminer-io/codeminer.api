@@ -190,12 +190,60 @@ test_that("codeminer_handle formats an unexpected error with status 500", {
     stop("boom")
   }
 
-  output <- suppressWarnings(codeminer_handle(expr()))
+  output <- codeminer_handle(expr())
 
   expect_null(output$result)
   expect_equal(output$error$status, 500)
+  expect_equal(output$error$log, "Backend error: boom")
   expect_equal(output$error$error_type, "Backend Error")
   expect_equal(output$error$error_message, list(x = "boom"))
+})
+
+test_that("codeminer_handle formats a DuckDB error without its message", {
+  expr <- function() {
+    rlang::abort(
+      "IO Error: Could not read /srv/db/table.duckdb",
+      class = "duckdb_error",
+      error_type = "IO"
+    )
+  }
+
+  output <- codeminer_handle(expr())
+
+  expect_match(
+    output$error$log,
+    "^Backend error \\[duckdb_error_io\\] ref=[0-9a-f]{8}: IO Error"
+  )
+
+  expect_null(output$result)
+  expect_equal(output$error$status, 500)
+  expect_equal(output$error$error_type, c("duckdb_error_io", "duckdb_error"))
+  expect_named(output$error$error_message, c("x", "i"))
+  expect_match(output$error$error_message$i, "reference [0-9a-f]{8}")
+  expect_no_match(unlist(output$error$error_message), "table.duckdb")
+})
+
+test_that("codeminer_handle finds a DuckDB error wrapped by another error", {
+  expr <- function() {
+    tryCatch(
+      rlang::abort(
+        "Catalog Error: Table does not exist\nLINE 1: SELECT secret",
+        class = "duckdb_error",
+        error_type = "CATALOG"
+      ),
+      error = function(parent) rlang::abort("Can't query.", parent = parent)
+    )
+  }
+
+  output <- codeminer_handle(expr())
+
+  expect_equal(
+    output$error$error_type,
+    c("duckdb_error_catalog", "duckdb_error")
+  )
+  expect_no_match(unlist(output$error$error_message), "secret")
+  expect_no_match(output$error$log, "\n")
+  expect_match(output$error$log, "SELECT secret")
 })
 
 test_that("codeminer_handle captures codeminer_error", {

@@ -45,9 +45,12 @@ format_backend_error <- function(e) {
 #' represent internal/unexpected failures (e.g. coding errors, missing fields,
 #' database corruption) and are *not* intended for end-users.
 #'
+#' An error raised by DuckDB, at any depth of the error's `parent` chain, is
+#' handled by [format_duckdb_error()] instead.
+#'
 #' Behaviour:
-#' - Writes a warning to server stderr using [warning()], ensuring the issue
-#' appears in the API logs.
+#' - Returns a `log` line, which the request wrapper writes to server stderr
+#' so the issue appears in the API logs.
 #' - Sets HTTP status 500.
 #' - Returns a generic error payload to the client. Only the high-level
 #' condition message is exposed.
@@ -56,7 +59,8 @@ format_backend_error <- function(e) {
 #'
 #' @inheritParams format_backend_error
 #'
-#' @return A list containing `status` (500), and the client-facing payload:
+#' @return A list containing `status` (500), `log` (the line for the server
+#'   log), and the client-facing payload:
 #'   - `error_type` (always "Backend Error")
 #'   - `error_message` (a named list containing the plain error message with
 #'     name "x")
@@ -65,17 +69,102 @@ format_backend_error <- function(e) {
 #' @exportS3Method
 #' @noRd
 format_backend_error.default <- function(e) {
-  warning(
-    "Backend error: ",
-    conditionMessage(e),
-    immediate. = TRUE,
-    call. = FALSE
-  )
+  duckdb_error <- find_duckdb_error(e)
+  if (!is.null(duckdb_error)) {
+    return(format_duckdb_error(e, duckdb_error))
+  }
 
   list(
     status = 500,
+    log = paste0("Backend error: ", one_line(conditionMessage(e))),
     error_type = "Backend Error",
     error_message = list(x = conditionMessage(e))
+  )
+}
+
+#' Find a DuckDB error in a condition's parent chain
+#'
+#' duckdb (1.5.6 or later) raises errors with class `duckdb_error`. dbplyr and
+#' other callers wrap them, so the DuckDB error is often a `parent` of the
+#' error that reaches the handler.
+#'
+#' @param e A condition.
+#'
+#' @return The first `duckdb_error` in the chain, or `NULL`.
+#'
+#' @keywords internal
+#' @noRd
+find_duckdb_error <- function(e) {
+  while (!is.null(e)) {
+    if (inherits(e, "duckdb_error")) {
+      return(e)
+    }
+    e <- e$parent
+  }
+  NULL
+}
+
+# A log line must stay on one line to be read as one event.
+one_line <- function(text) {
+  gsub("\\s*\n\\s*", " | ", text)
+}
+
+#' Formatter for errors raised by DuckDB
+#'
+#' A DuckDB error is a server-side failure (for example a table file that
+#' cannot be read), and its message can hold file paths and generated SQL.
+#'
+#' Behaviour:
+#' - Returns a `log` line with the error's class, a reference and the full
+#'   message, which the request wrapper writes to server stderr.
+#' - Sets HTTP status 500.
+#' - Sends the client the class, a general message and the reference, so a
+#'   report can be matched to the log line. The DuckDB message is not sent.
+#'
+#' @param e The error that reached the handler.
+#' @param duckdb_error The `duckdb_error` found in its parent chain.
+#'
+#' @return A list containing `status` (500), `log` (the line for the server
+#'   log), and the client-facing payload:
+#'   - `error_type` – `"duckdb_error_<type>"` (DuckDB's error type in lower
+#'     case, e.g. `"duckdb_error_io"`) and `"duckdb_error"`
+#'   - `error_message` – a general message and the reference
+#'
+#' @keywords internal
+#' @noRd
+format_duckdb_error <- function(e, duckdb_error) {
+  error_type <- duckdb_error$error_type %||% "unknown"
+  error_class <- paste0(
+    "duckdb_error_",
+    gsub("[^a-z0-9]+", "_", tolower(error_type))
+  )
+  reference <- substr(
+    rlang::hash(list(Sys.time(), Sys.getpid(), conditionMessage(e))),
+    1,
+    8
+  )
+
+  summary <- if (identical(error_type, "IO")) {
+    "The database could not be read. Please try again shortly."
+  } else {
+    "The database reported an unexpected error."
+  }
+
+  list(
+    status = 500,
+    log = paste0(
+      "Backend error [",
+      error_class,
+      "] ref=",
+      reference,
+      ": ",
+      one_line(conditionMessage(e))
+    ),
+    error_type = c(error_class, "duckdb_error"),
+    error_message = list(
+      x = summary,
+      i = paste0("If this persists, report it with reference ", reference, ".")
+    )
   )
 }
 
@@ -209,9 +298,11 @@ codeminer_handle <- function(expr) {
   )
 
   # response body will be a list with items result/error, warnings, messages.
-  # `error` also carries a `status` field (the intended HTTP status) —
-  # codeminer_handler_factory()'s wrapper extracts it and applies it to the
-  # real plumber response once the async future resolves, then strips it
+  # `error` also carries a `status` field (the intended HTTP status) and, for
+  # unexpected errors, a `log` line —
+  # codeminer_handler_factory()'s wrapper applies the status to the real
+  # plumber response and writes the log line once the async future resolves,
+  # then strips both
   # before the body is serialised (this function runs inside a background
   # worker, so it has no `res` of its own to mutate directly).
   #
@@ -260,6 +351,12 @@ codeminer_handler_factory <- function(f) {
           if (!is.null(body$error$status)) {
             res$status <- body$error$status
             body$error$status <- NULL
+          }
+          # Written here, in the main process: output from a worker does not
+          # reach the server's stderr.
+          if (!is.null(body$error$log)) {
+            message(body$error$log)
+            body$error$log <- NULL
           }
           body
         },
