@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">codeminer.api</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9013</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
 </ol></div>
 <div class="section level2">
 <h2 id="errors">Errors<a class="anchor" aria-label="anchor" href="#errors"></a></h2>
-<p><code>codeminer_handle()</code> wraps every handler. Errors of class <code>codeminer_error</code> (raised by <code>codeminer_abort()</code>, including subclasses like <code>codeminer_max_tree_codes_exceeded</code>) → <strong>HTTP 422</strong> with the structured <code>cli_message</code> preserved. Any other error → <strong>500</strong> + a server-log warning. So expected, user-facing failures surface cleanly with no extra handler code; the client (<code>api_request()</code>’s <code>httr2_http</code> handler) reconstructs the classed CLI error. <code>codeminer_warning</code> / <code>codeminer_message</code> conditions are captured and replayed client-side.</p>
+<p><code>codeminer_handle()</code> wraps every handler. Errors of class <code>codeminer_error</code> (raised by <code>codeminer_abort()</code>, including subclasses like <code>codeminer_max_tree_codes_exceeded</code>) → <strong>HTTP 422</strong> with the structured <code>cli_message</code> preserved. A DuckDB error (class <code>duckdb_error</code>, anywhere in the error’s <code>parent</code> chain) → <strong>500</strong> with <code>error_type</code> <code>duckdb_error_&lt;type&gt;</code>, a general message and a reference; its own message goes only to the server log. Any other error → <strong>500</strong> + a server-log warning. So expected, user-facing failures surface cleanly with no extra handler code; the client (<code>api_request()</code>’s <code>httr2_http</code> handler) reconstructs the classed CLI error. <code>codeminer_warning</code> / <code>codeminer_message</code> conditions are captured and replayed client-side.</p>
 </div>
 <div class="section level2">
 <h2 id="openapi">OpenAPI<a class="anchor" aria-label="anchor" href="#openapi"></a></h2>

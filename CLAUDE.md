@@ -70,8 +70,11 @@ Read the **actual** `codeminer` function signature first
 `codeminer_handle()` wraps every handler. Errors of class
 `codeminer_error` (raised by `codeminer_abort()`, including subclasses
 like `codeminer_max_tree_codes_exceeded`) → **HTTP 422** with the
-structured `cli_message` preserved. Any other error → **500** + a
-server-log warning. So expected, user-facing failures surface cleanly
+structured `cli_message` preserved. A DuckDB error (class
+`duckdb_error`, anywhere in the error’s `parent` chain) → **500** with
+`error_type` `duckdb_error_<type>`, a general message and a reference;
+its own message goes only to the server log. Any other error → **500** +
+a server-log warning. So expected, user-facing failures surface cleanly
 with no extra handler code; the client (`api_request()`’s `httr2_http`
 handler) reconstructs the classed CLI error. `codeminer_warning` /
 `codeminer_message` conditions are captured and replayed client-side.
