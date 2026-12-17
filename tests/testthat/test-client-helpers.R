@@ -310,3 +310,36 @@ test_that("client re-raises warnings with class chain and data fields", {
   expect_identical(w$missing_codes, c("ZZ9", "YY8"))
   expect_identical(w$table_type, "lookup")
 })
+
+test_that("api_request raises a DuckDB error with the server's classes", {
+  withr::local_options(codeminer.api.url = "http://localhost:8000")
+
+  local_mocked_bindings(
+    req_perform = function(req) {
+      rlang::abort(
+        "HTTP 500 Internal Server Error.",
+        class = c("httr2_http_500", "httr2_http", "httr2_error"),
+        resp = structure(list(), class = "httr2_response")
+      )
+    },
+    resp_body_json = function(resp, ...) {
+      list(
+        error = list(
+          error_type = list("duckdb_error_io", "duckdb_error"),
+          error_message = list(
+            x = "The database could not be read. Please try again shortly.",
+            i = "If this persists, report it with reference 1a2b3c4d."
+          )
+        )
+      )
+    },
+    .package = "httr2"
+  )
+
+  error <- expect_error(
+    api_request("/CODES", body_params = list(codes = "J45", type = "ICD-10")),
+    class = "duckdb_error_io"
+  )
+  expect_s3_class(error, "duckdb_error")
+  expect_match(conditionMessage(error), "reference 1a2b3c4d")
+})

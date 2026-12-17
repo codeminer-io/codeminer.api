@@ -1,5 +1,17 @@
 # codeminer.api (development version)
 
+* An error raised by DuckDB (duckdb 1.5.6 or later) now has its own response.
+  The status is still 500, but the error type is `duckdb_error_<type>` and
+  `duckdb_error`, for example `duckdb_error_io` when a table file cannot be
+  read, so the R client raises an error with those classes. The client is sent
+  a general message and a reference; the DuckDB message, which can hold file
+  paths and SQL, is written only to the server log, on one line with the same
+  class and reference.
+
+* The server log line for an unexpected error (status 500) is now written by
+  the main process. It was written inside a worker process and never reached
+  the server's log.
+
 * `GET /metadata` and `get_codeminer_metadata()` pass on the `is_latest`
   column that `codeminer::get_codeminer_metadata()` now returns: `TRUE` on the
   version of each table that is used when none is chosen. The client keeps it
