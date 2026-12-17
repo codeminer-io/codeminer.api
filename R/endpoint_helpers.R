@@ -352,8 +352,8 @@ codeminer_handler_factory <- function(f) {
             res$status <- body$error$status
             body$error$status <- NULL
           }
-          # Written here, in the main process: output from a worker does not
-          # reach the server's stderr.
+          # Written here, in the main process: a line written in the worker
+          # does not appear in the server's stderr.
           if (!is.null(body$error$log)) {
             message(body$error$log)
             body$error$log <- NULL
