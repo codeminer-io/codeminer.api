@@ -1,5 +1,12 @@
 # codeminer.api (development version)
 
+* `use_codeminer_settings()` takes `apply` in place of `pinned`, following
+  `codeminer`: `apply = "changes"` (the default) applies what the file's
+  author changed, and `apply = "full"` applies every table as it was when the
+  file was written. A settings file's two sets of settings are named
+  `changes` and `full`, in the file and in what `read_codeminer_settings()`
+  returns. Needs a `codeminer` that has `apply`.
+
 * An error raised by DuckDB (duckdb 1.5.6 or later) now has its own response.
   The status is still 500, but the error type is `duckdb_error_<type>` and
   `duckdb_error`, for example `duckdb_error_io` when a table file cannot be
@@ -26,7 +33,7 @@
   `use_codeminer_settings()` wrap the functions of the same names in
   `codeminer`, taking the tables from the API's metadata, so a file can be
   written, checked (including with `strict = TRUE`) and applied (including with
-  `pinned = TRUE`) without a local database. `read_codeminer_settings()` is
+  `apply = "full"`) without a local database. `read_codeminer_settings()` is
   re-exported from `codeminer`. Files record the API's host as their source,
   never its full URL.
 

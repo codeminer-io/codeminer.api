@@ -81,8 +81,8 @@ test_that("settings files round-trip through the API", {
   expect_identical(settings$provenance$source, "127.0.0.1:8894")
   # Writers sort keys, so compare regardless of order
   expect_mapequal(settings$provenance$database, database)
-  expect_identical(settings$settings$lookup_version, c(api_ver = "v0"))
-  expect_identical(settings$resolved$lookup_version[["api_ver"]], "v0")
+  expect_identical(settings$changes$lookup_version, c(api_ver = "v0"))
+  expect_identical(settings$full$lookup_version[["api_ver"]], "v0")
 
   # Using the file replaces all four options
   options(
@@ -93,6 +93,16 @@ test_that("settings files round-trip through the API", {
   expect_identical(getOption("codeminer.lookup_version"), c(api_ver = "v0"))
   expect_null(getOption("codeminer.col_filters"))
   expect_null(old$codeminer.lookup_version)
+
+  # Every table as the file was written
+  options(codeminer.lookup_version = NULL)
+  suppressMessages(use_codeminer_settings(path, apply = "full"))
+  expect_identical(
+    getOption("codeminer.lookup_version")[["api_ver"]],
+    "v0"
+  )
+  expect_error(use_codeminer_settings(path, apply = "pinned"), "must be one of")
+  suppressMessages(use_codeminer_settings(path))
 
   # ...and the client functions read them
   expect_identical(

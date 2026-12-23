@@ -19,7 +19,7 @@
 #'
 #' The files are the same as codeminer writes, so a file written against the
 #' API can be used with a local database and the other way round. See
-#' [codeminer::write_codeminer_settings()] for the format, what `pinned` and
+#' [codeminer::write_codeminer_settings()] for the format, what `apply` and
 #' `strict` do, and `vignette("settings-files", package = "codeminer")`.
 #'
 #' @inheritParams codeminer::codeminer_settings_file
@@ -39,7 +39,7 @@
 #' use_codeminer_settings("settings.json")
 #'
 #' # Exactly as the file was written, whatever "latest" now means
-#' use_codeminer_settings("settings.json", pinned = TRUE)
+#' use_codeminer_settings("settings.json", apply = "full")
 #' }
 #' @name settings_file
 NULL
@@ -67,18 +67,19 @@ write_codeminer_settings <- function(
 #' @export
 use_codeminer_settings <- function(
   x,
-  pinned = FALSE,
+  apply = c("changes", "full"),
   strict = FALSE,
   auth = auth_current()
 ) {
   check_settings_support()
+  apply <- rlang::arg_match(apply)
   # Read a path first, so a bad file is refused before any request
   if (rlang::is_string(x)) {
     x <- codeminer::read_codeminer_settings(x)
   }
   codeminer::use_codeminer_settings(
     x,
-    pinned = pinned,
+    apply = apply,
     strict = strict,
     metadata = api_table_metadata(auth),
     database = get_database_description(auth = auth)
@@ -111,7 +112,11 @@ api_source_label <- function(url = api_url()) {
 }
 
 check_settings_support <- function(call = rlang::caller_env()) {
-  if (!"write_codeminer_settings" %in% getNamespaceExports("codeminer")) {
+  # `apply` came after settings files themselves
+  supported <- "write_codeminer_settings" %in%
+    getNamespaceExports("codeminer") &&
+    "apply" %in% names(formals(codeminer::use_codeminer_settings))
+  if (!supported) {
     cli::cli_abort(
       c(
         "The installed codeminer is too old for settings files.",
