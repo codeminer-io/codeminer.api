@@ -102,7 +102,7 @@ read_codeminer_settings(path)
 use_codeminer_settings(path)
 
 # Exactly as the file was written, whatever "latest" now means
-use_codeminer_settings(path, pinned = TRUE)
+use_codeminer_settings(path, apply = "full")
 ```
 
 `get_database_description()` returns the build of the API's database.

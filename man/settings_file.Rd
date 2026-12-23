@@ -15,7 +15,7 @@ write_codeminer_settings(
 
 use_codeminer_settings(
   x,
-  pinned = FALSE,
+  apply = c("changes", "full"),
   strict = FALSE,
   auth = auth_current()
 )
@@ -33,8 +33,10 @@ use_codeminer_settings(
 \item{x}{A path to a settings file, or the result of
 \code{read_codeminer_settings()}.}
 
-\item{pinned}{If \code{TRUE}, apply the versions and filters every table used
-when the file was written (\code{resolved}), rather than the settings as set.}
+\item{apply}{Which of the file's two sets of settings to apply:
+\code{"changes"} (the default), what was changed from the database's
+defaults, or \code{"full"}, the version and filters of every table as they
+were when the file was written.}
 
 \item{strict}{If \code{TRUE}, refuse a file that does not match the database
 (unknown tables, versions or filter values, or columns filtered by default
@@ -69,7 +71,7 @@ another build of the database.
 
 The files are the same as codeminer writes, so a file written against the
 API can be used with a local database and the other way round. See
-\code{\link[codeminer:write_codeminer_settings]{codeminer::write_codeminer_settings()}} for the format, what \code{pinned} and
+\code{\link[codeminer:write_codeminer_settings]{codeminer::write_codeminer_settings()}} for the format, what \code{apply} and
 \code{strict} do, and \code{vignette("settings-files", package = "codeminer")}.
 }
 \examples{
@@ -81,7 +83,7 @@ write_codeminer_settings("settings.json")
 use_codeminer_settings("settings.json")
 
 # Exactly as the file was written, whatever "latest" now means
-use_codeminer_settings("settings.json", pinned = TRUE)
+use_codeminer_settings("settings.json", apply = "full")
 }
 }
 \seealso{
