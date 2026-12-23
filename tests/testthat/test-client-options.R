@@ -101,8 +101,8 @@ test_that("version arguments default from their options", {
   calls <- local_capture_requests()
   local_unset_codeminer_options()
   withr::local_options(
-    codeminer.lookup_version = "lkp-1",
-    codeminer.relationship_version = "rel-1"
+    codeminer.lookup_version = c("ICD-10" = "lkp-1"),
+    codeminer.relationship_version = c("ICD-10" = "rel-1")
   )
 
   for (fn in names(type_calls)) {
@@ -201,8 +201,8 @@ test_that("MAP from, to and versions default from options", {
   withr::local_options(
     codeminer.map_from = "ICD-10",
     codeminer.map_to = "Read v3",
-    codeminer.map_version = "map-1",
-    codeminer.lookup_version = "lkp-1"
+    codeminer.map_version = c("ICD-10 > Read v3" = "map-1"),
+    codeminer.lookup_version = c("Read v3" = "lkp-1")
   )
 
   MAP("J45")
