@@ -19,7 +19,7 @@ database."><meta property="og:image" content="https://codeminer-io.github.io/cod
 
     <a class="navbar-brand me-2" href="../index.html">codeminer.api</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9016</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@ database.</p>
 <span></span>
 <span><span class="fu">use_codeminer_settings</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
-<span>  pinned <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  apply <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"changes"</span>, <span class="st">"full"</span><span class="op">)</span>,</span>
 <span>  strict <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  auth <span class="op">=</span> <span class="fu"><a href="auth_current.html">auth_current</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -99,9 +99,11 @@ database.</p>
 <code><a href="https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html" class="external-link">read_codeminer_settings()</a></code>.</p></dd>
 
 
-<dt id="arg-pinned">pinned<a class="anchor" aria-label="anchor" href="#arg-pinned"></a></dt>
-<dd><p>If <code>TRUE</code>, apply the versions and filters every table used
-when the file was written (<code>resolved</code>), rather than the settings as set.</p></dd>
+<dt id="arg-apply">apply<a class="anchor" aria-label="anchor" href="#arg-apply"></a></dt>
+<dd><p>Which of the file's two sets of settings to apply:
+<code>"changes"</code> (the default), what was changed from the database's
+defaults, or <code>"full"</code>, the version and filters of every table as they
+were when the file was written.</p></dd>
 
 
 <dt id="arg-strict">strict<a class="anchor" aria-label="anchor" href="#arg-strict"></a></dt>
@@ -130,7 +132,7 @@ against the API's tables and reporting when the file was written against
 another build of the database.</p></li>
 </ul><p>The files are the same as codeminer writes, so a file written against the
 API can be used with a local database and the other way round. See
-<code><a href="https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html" class="external-link">codeminer::write_codeminer_settings()</a></code> for the format, what <code>pinned</code> and
+<code><a href="https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html" class="external-link">codeminer::write_codeminer_settings()</a></code> for the format, what <code>apply</code> and
 <code>strict</code> do, and <code><a href="https://codeminer-io.github.io/codeminer/articles/settings-files.html" class="external-link">vignette("settings-files", package = "codeminer")</a></code>.</p>
     </div>
     <div class="section level2">
@@ -149,7 +151,7 @@ app; <code><a href="get_database_description.html">get_database_description()</a
 <span class="r-in"><span><span class="fu">use_codeminer_settings</span><span class="op">(</span><span class="st">"settings.json"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Exactly as the file was written, whatever "latest" now means</span></span></span>
-<span class="r-in"><span><span class="fu">use_codeminer_settings</span><span class="op">(</span><span class="st">"settings.json"</span>, pinned <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">use_codeminer_settings</span><span class="op">(</span><span class="st">"settings.json"</span>, apply <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

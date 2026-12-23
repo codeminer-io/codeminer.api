@@ -11,13 +11,13 @@ Source:
 [`DESCRIPTION`](https://github.com/codeminer-io/codeminer.api/blob/main/DESCRIPTION)
 
 Warwick A (2026). *codeminer.api: REST API Service for Clinical Code
-Mapping*. R package version 0.0.0.9014,
+Mapping*. R package version 0.0.0.9016,
 <https://codeminer-io.github.io/codeminer.api/>.
 
     @Manual{,
       title = {codeminer.api: REST API Service for Clinical Code Mapping},
       author = {Alasdair Warwick},
       year = {2026},
-      note = {R package version 0.0.0.9014},
+      note = {R package version 0.0.0.9016},
       url = {https://codeminer-io.github.io/codeminer.api/},
     }

@@ -99,16 +99,16 @@ write_codeminer_settings(path, description = "Asthma codelist")
 read_codeminer_settings(path)
 #> <codeminer_settings>
 #> Description: Asthma codelist
-#> Settings as set:
+#> Changes:
 #>   lookup_version: ICD-10 = UKB v4
-#> Resolved: versions for 21 tables (applied with `pinned = TRUE`)
+#> Full: versions for 21 tables (applied with `apply = "full"`)
 #> Written 2026-12-09T13:36:46Z from 127.0.0.1:8888 with codeminer 0.2.0
 
 # In a recipe's setup block
 use_codeminer_settings(path)
 
 # Exactly as the file was written, whatever "latest" now means
-use_codeminer_settings(path, pinned = TRUE)
+use_codeminer_settings(path, apply = "full")
 ```
 
 [`get_database_description()`](https://codeminer-io.github.io/codeminer.api/reference/get_database_description.md)

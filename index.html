@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">codeminer.api</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9016</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,16 +130,16 @@
 <span><span class="fu"><a href="https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html" class="external-link">read_codeminer_settings</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;codeminer_settings&gt;</span></span>
 <span><span class="co">#&gt; Description: Asthma codelist</span></span>
-<span><span class="co">#&gt; Settings as set:</span></span>
+<span><span class="co">#&gt; Changes:</span></span>
 <span><span class="co">#&gt;   lookup_version: ICD-10 = UKB v4</span></span>
-<span><span class="co">#&gt; Resolved: versions for 21 tables (applied with `pinned = TRUE`)</span></span>
+<span><span class="co">#&gt; Full: versions for 21 tables (applied with `apply = "full"`)</span></span>
 <span><span class="co">#&gt; Written 2026-12-09T13:36:46Z from 127.0.0.1:8888 with codeminer 0.2.0</span></span>
 <span></span>
 <span><span class="co"># In a recipe's setup block</span></span>
 <span><span class="fu"><a href="reference/settings_file.html">use_codeminer_settings</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Exactly as the file was written, whatever "latest" now means</span></span>
-<span><span class="fu"><a href="reference/settings_file.html">use_codeminer_settings</a></span><span class="op">(</span><span class="va">path</span>, pinned <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/settings_file.html">use_codeminer_settings</a></span><span class="op">(</span><span class="va">path</span>, apply <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="reference/get_database_description.html">get_database_description()</a></code> returns the build of the API’s database.</p>
 </div>
 <div class="section level2">

@@ -20,7 +20,7 @@ write_codeminer_settings(
 
 use_codeminer_settings(
   x,
-  pinned = FALSE,
+  apply = c("changes", "full"),
   strict = FALSE,
   auth = auth_current()
 )
@@ -52,10 +52,12 @@ use_codeminer_settings(
   A path to a settings file, or the result of
   [`read_codeminer_settings()`](https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html).
 
-- pinned:
+- apply:
 
-  If `TRUE`, apply the versions and filters every table used when the
-  file was written (`resolved`), rather than the settings as set.
+  Which of the file's two sets of settings to apply: `"changes"` (the
+  default), what was changed from the database's defaults, or `"full"`,
+  the version and filters of every table as they were when the file was
+  written.
 
 - strict:
 
@@ -87,7 +89,7 @@ options invisibly, so `options(old)` restores them.
 The files are the same as codeminer writes, so a file written against
 the API can be used with a local database and the other way round. See
 [`codeminer::write_codeminer_settings()`](https://codeminer-io.github.io/codeminer/reference/codeminer_settings_file.html)
-for the format, what `pinned` and `strict` do, and
+for the format, what `apply` and `strict` do, and
 [`vignette("settings-files", package = "codeminer")`](https://codeminer-io.github.io/codeminer/articles/settings-files.html).
 
 ## See also
@@ -108,6 +110,6 @@ write_codeminer_settings("settings.json")
 use_codeminer_settings("settings.json")
 
 # Exactly as the file was written, whatever "latest" now means
-use_codeminer_settings("settings.json", pinned = TRUE)
+use_codeminer_settings("settings.json", apply = "full")
 } # }
 ```
