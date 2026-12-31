@@ -80,6 +80,9 @@ run_codeminer_api_foreground <- function(
   # Launch message
   if (!quiet) {
     cli::cli_alert_info("Starting CodeMiner API at {.url http://{host}:{port}}")
+    cli::cli_alert_info(
+      "Using database at {.file {Sys.getenv('CODEMINER_DB_PATH')}}"
+    )
   }
 
   # Run the API (blocks until stopped)

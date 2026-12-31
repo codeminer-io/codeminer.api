@@ -194,9 +194,11 @@ test_that("codeminer_handle formats an unexpected error with status 500", {
 
   expect_null(output$result)
   expect_equal(output$error$status, 500)
-  expect_equal(output$error$log, "Backend error: boom")
+  expect_match(output$error$log, "^Backend error ref=[0-9a-f]{8}: boom$")
   expect_equal(output$error$error_type, "Backend Error")
-  expect_equal(output$error$error_message, list(x = "boom"))
+  expect_named(output$error$error_message, c("x", "i"))
+  expect_match(output$error$error_message$i, "reference [0-9a-f]{8}")
+  expect_no_match(unlist(output$error$error_message), "boom")
 })
 
 test_that("codeminer_handle formats a DuckDB error without its message", {
@@ -244,6 +246,50 @@ test_that("codeminer_handle finds a DuckDB error wrapped by another error", {
   expect_no_match(unlist(output$error$error_message), "secret")
   expect_no_match(output$error$log, "\n")
   expect_match(output$error$log, "SELECT secret")
+})
+
+test_that("codeminer_handle formats a database error without its message", {
+  expr <- function() {
+    rlang::abort(
+      "Database at /srv/db is at schema v99.\nUpgrade codeminer.",
+      class = c("codeminer_database_condition", "codeminer_error")
+    )
+  }
+
+  output <- codeminer_handle(expr())
+
+  expect_null(output$result)
+  expect_equal(output$error$status, 500)
+  expect_equal(output$error$error_type, "codeminer_database_condition")
+  expect_named(output$error$error_message, c("x", "i"))
+  expect_match(output$error$error_message$i, "reference [0-9a-f]{8}")
+  expect_no_match(unlist(output$error$error_message), "/srv/db")
+  expect_match(
+    output$error$log,
+    paste0(
+      "^Backend error \\[codeminer_database_condition\\] ",
+      "ref=[0-9a-f]{8}: .*/srv/db"
+    )
+  )
+  expect_no_match(output$error$log, "\n")
+})
+
+test_that("codeminer_handle drops a message about the database", {
+  expr <- function() {
+    rlang::inform(
+      "Using database at /srv/db",
+      class = c("codeminer_database_condition", "codeminer_message")
+    )
+    rlang::inform("About the query", class = "codeminer_message")
+    "OK"
+  }
+
+  output <- codeminer_handle(expr())
+
+  expect_equal(output$result, "OK")
+  expect_length(output$messages, 2)
+  expect_equal(output$messages[[1]], "Messages: 1")
+  expect_match(unlist(output$messages[[2]]$message), "About the query")
 })
 
 test_that("codeminer_handle captures codeminer_error", {

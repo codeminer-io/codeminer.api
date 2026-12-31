@@ -16,7 +16,8 @@
 #'
 #' Warnings and messages are handled separately by `codeminer_handle()` (via
 #' `capture_cm_condition()`), but only if they have class `codeminer_warning` or
-#' `codeminer_message`. They are captured as structured objects with the same
+#' `codeminer_message`, and not `codeminer_database_condition`. They are
+#' captured as structured objects with the same
 #' shape as errors (class chain + message + data fields), so clients can
 #' distinguish warning types and read structured fields. Base R
 #' warnings/messages are not captured and never exposed to the client.
@@ -49,11 +50,12 @@ format_backend_error <- function(e) {
 #' handled by [format_duckdb_error()] instead.
 #'
 #' Behaviour:
-#' - Returns a `log` line, which the request wrapper writes to server stderr
-#' so the issue appears in the API logs.
+#' - Returns a `log` line with a reference and the full message, which the
+#' request wrapper writes to server stderr so the issue appears in the API
+#' logs.
 #' - Sets HTTP status 500.
-#' - Returns a generic error payload to the client. Only the high-level
-#' condition message is exposed.
+#' - Sends the client a general message and the reference. The error's own
+#' message is not sent.
 #' - Base R warnings/messages are not captured by the API handler and will not
 #' be replayed to the client.
 #'
@@ -62,8 +64,7 @@ format_backend_error <- function(e) {
 #' @return A list containing `status` (500), `log` (the line for the server
 #'   log), and the client-facing payload:
 #'   - `error_type` (always "Backend Error")
-#'   - `error_message` (a named list containing the plain error message with
-#'     name "x")
+#'   - `error_message` (a general message and the reference)
 #'
 #' @keywords internal
 #' @exportS3Method
@@ -74,11 +75,26 @@ format_backend_error.default <- function(e) {
     return(format_duckdb_error(e, duckdb_error))
   }
 
+  unexpected_error_response(e)
+}
+
+# What an unexpected error sends: its message can hold file paths or other
+# internals, so it goes to the log and the client gets a reference to it.
+unexpected_error_response <- function(e) {
+  reference <- error_reference(e)
   list(
     status = 500,
-    log = paste0("Backend error: ", one_line(conditionMessage(e))),
+    log = paste0(
+      "Backend error ref=",
+      reference,
+      ": ",
+      one_line(conditionMessage(e))
+    ),
     error_type = "Backend Error",
-    error_message = list(x = conditionMessage(e))
+    error_message = list(
+      x = "The server reported an unexpected error.",
+      i = paste0("If this persists, report it with reference ", reference, ".")
+    )
   )
 }
 
@@ -138,11 +154,7 @@ format_duckdb_error <- function(e, duckdb_error) {
     "duckdb_error_",
     gsub("[^a-z0-9]+", "_", tolower(error_type))
   )
-  reference <- substr(
-    rlang::hash(list(Sys.time(), Sys.getpid(), conditionMessage(e))),
-    1,
-    8
-  )
+  reference <- error_reference(e)
 
   summary <- if (identical(error_type, "IO")) {
     "The database could not be read. Please try again shortly."
@@ -168,6 +180,57 @@ format_duckdb_error <- function(e, duckdb_error) {
   )
 }
 
+# A short reference sent to the client and written to the log, so a report
+# can be matched to its log line.
+error_reference <- function(e) {
+  substr(
+    rlang::hash(list(Sys.time(), Sys.getpid(), conditionMessage(e))),
+    1,
+    8
+  )
+}
+
+#' Formatter for errors about the database itself
+#'
+#' An error of class `codeminer_database_condition` (for example a database
+#' at an unsupported schema version) concerns how the server was set up, not
+#' the request, and its message holds the database's path.
+#'
+#' Behaviour:
+#' - Returns a `log` line with a reference and the full message, which the
+#'   request wrapper writes to server stderr.
+#' - Sets HTTP status 500.
+#' - Sends the client a general message and the reference. The error's own
+#'   message is not sent.
+#'
+#' @inheritParams format_backend_error
+#'
+#' @return A list containing `status` (500), `log` (the line for the server
+#'   log), and the client-facing payload:
+#'   - `error_type` – `"codeminer_database_condition"`
+#'   - `error_message` – a general message and the reference
+#'
+#' @keywords internal
+#' @exportS3Method
+#' @noRd
+format_backend_error.codeminer_database_condition <- function(e) {
+  reference <- error_reference(e)
+  list(
+    status = 500,
+    log = paste0(
+      "Backend error [codeminer_database_condition] ref=",
+      reference,
+      ": ",
+      one_line(conditionMessage(e))
+    ),
+    error_type = "codeminer_database_condition",
+    error_message = list(
+      x = "The server's database is not available.",
+      i = paste0("If this persists, report it with reference ", reference, ".")
+    )
+  )
+}
+
 #' Formatter for CodeMiner user-facing errors
 #'
 #' Handles errors raised via `codeminer_abort()`, which represent expected,
@@ -181,8 +244,10 @@ format_duckdb_error <- function(e, duckdb_error) {
 #'   `cli_message` attribute. This allows the client wrappers to faithfully
 #'   recreate the exact bullet list produced by `[cli_abort()]`.
 #'
-#' Only errors with class `codeminer_error` use this method. All other errors
-#' fall back to `format_backend_error.default()`.
+#' Only errors with class `codeminer_error` use this method, apart from those
+#' about the database itself (class `codeminer_database_condition`), which
+#' have their own. All other errors fall back to
+#' `format_backend_error.default()`.
 #'
 #' @inheritParams format_backend_error
 #'
@@ -267,6 +332,15 @@ capture_cm_condition <- function(target, warn_env) {
   }
 }
 
+# A message about the database itself (which one is in use, and where) is for
+# whoever runs the server, so it is not sent to the client. Errors of the
+# same class pass through to the error handler.
+drop_database_message <- function(cnd) {
+  if (inherits(cnd, "message") && !is.null(findRestart("muffleMessage"))) {
+    invokeRestart("muffleMessage")
+  }
+}
+
 codeminer_handle <- function(expr) {
   # setup
   warn_env <- new.env(parent = emptyenv())
@@ -279,6 +353,7 @@ codeminer_handle <- function(expr) {
   response_body <- tryCatch(
     withCallingHandlers(
       expr,
+      codeminer_database_condition = drop_database_message,
       codeminer_warning = capture_cm_condition("warnings", warn_env),
       codeminer_message = capture_cm_condition("messages", warn_env)
     ),
@@ -365,12 +440,11 @@ codeminer_handler_factory <- function(f) {
           # which codeminer_handle already turns into a well-formed error
           # response above) — still return valid JSON rather than leaving the
           # request hanging on an unhandled rejection.
-          res$status <- 500
+          response <- unexpected_error_response(e)
+          res$status <- response$status
+          message(response$log)
           list(
-            error = list(
-              error_type = "Backend Error",
-              error_message = list(x = conditionMessage(e))
-            ),
+            error = response[c("error_type", "error_message")],
             warnings = list("Warnings: 0"),
             messages = list("Messages: 0")
           )
