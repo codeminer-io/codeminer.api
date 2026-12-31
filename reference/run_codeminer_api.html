@@ -9,7 +9,7 @@ The API exposes CodeMiner functionality as REST endpoints."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">codeminer.api</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@ The API exposes CodeMiner functionality as REST endpoints.</p>
 <span>  docs <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  timeout <span class="op">=</span> <span class="fl">60</span>,</span>
+<span>  log_file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -84,6 +85,13 @@ When TRUE, returns a process handle that can be used to manage the server.</p></
 to answer its <code>/health</code> endpoint before giving up (default 60).</p></dd>
 
 
+<dt id="arg-log-file">log_file<a class="anchor" aria-label="anchor" href="#arg-log-file"></a></dt>
+<dd><p>In background mode, a file to write the server's log to,
+so that it can be read at any time and is kept after the server stops.
+An existing file is replaced. With the default, <code>NULL</code>, the log is read
+through the process handle (see Background Mode).</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to <code><a href="https://www.rplumber.io/reference/pr_run.html" class="external-link">plumber::pr_run()</a></code></p></dd>
 
@@ -106,8 +114,12 @@ stops the process and gives an error that includes the server's output.</p>
 <li><p><code>$kill()</code> - Stop the server</p></li>
 <li><p><code>$get_pid()</code> - Get the process ID</p></li>
 <li><p><code>$read_output()</code> - Read server output</p></li>
-<li><p><code>$read_error()</code> - Read server errors</p></li>
-</ul></div>
+<li><p><code>$read_error()</code> - Read the server's log</p></li>
+</ul><p><code>$read_error()</code> returns what the server has written since it was last
+called, and each line can be read only once. To keep the whole log, give
+<code>log_file</code>: the log then goes to that file, and <code>$read_error()</code> is not
+available.</p>
+    </div>
     <div class="section level2">
     <h2 id="environment-variables">Environment Variables<a class="anchor" aria-label="anchor" href="#environment-variables"></a></h2>
 

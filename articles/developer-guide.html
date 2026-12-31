@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">codeminer.api</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -260,8 +260,8 @@ database’s path once when it starts.</p>
 an error about the database), the client is sent a general message and a
 short reference. The full message, which can hold file paths and SQL, is
 written to the server’s log on one line with the same reference:</p>
-<pre><code>Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
-Backend error ref=91c0d2aa: object 'x' not found</code></pre>
+<pre><code>2026-12-31 07:20:21 GMT Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
+2026-12-31 07:20:24 GMT Backend error ref=91c0d2aa: object 'x' not found</code></pre>
 <p>Where the log is depends on how the server was started:</p>
 <ul>
 <li>
@@ -272,8 +272,8 @@ R console it runs in.</li>
 (<code>run_codeminer_api(background = TRUE)</code>): call
 <code>$read_error()</code> on the handle it returns. Each call returns
 only what the server has written since the last call, and that is
-everything it writes, not errors alone. Keep what it returns if it may
-be needed again (see below).</li>
+everything it writes, not errors alone. To keep the whole log, start the
+server with <code>log_file</code> (see below).</li>
 <li>
 <strong>In a container</strong>: the container’s output, read with
 <code>docker logs &lt;container&gt;</code> or
@@ -287,12 +287,14 @@ given, for example
 <code>docker logs &lt;container&gt; 2&gt;&amp;1 | grep 5a3b735e</code>.
 For a background server:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">server</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_codeminer_api.html">run_codeminer_api</a></span><span class="op">(</span>background <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">server</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_codeminer_api.html">run_codeminer_api</a></span><span class="op">(</span>background <span class="op">=</span> <span class="cn">TRUE</span>, log_file <span class="op">=</span> <span class="st">"api.log"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># After an error: add what is new to the log kept so far, then search it</span></span>
-<span><span class="va">log</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">log</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log</span>, <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="va">server</span><span class="op">$</span><span class="fu">read_error</span><span class="op">(</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"5a3b735e"</span>, <span class="va">log</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># After an error</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"5a3b735e"</span>, <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="st">"api.log"</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The file holds everything the server has written since it started,
+and stays after the server stops. It is replaced the next time a server
+is started with the same <code>log_file</code>. Each error line starts
+with the time it was written.</p>
 </div>
 <div class="section level2">
 <h2 id="json-output-schema">JSON Output Schema<a class="anchor" aria-label="anchor" href="#json-output-schema"></a>

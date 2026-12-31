@@ -13,6 +13,7 @@ run_codeminer_api(
   docs = TRUE,
   quiet = FALSE,
   timeout = 60,
+  log_file = NULL,
   ...
 )
 ```
@@ -45,6 +46,13 @@ run_codeminer_api(
   In background mode, how many seconds to wait for the server to answer
   its `/health` endpoint before giving up (default 60).
 
+- log_file:
+
+  In background mode, a file to write the server's log to, so that it
+  can be read at any time and is kept after the server stops. An
+  existing file is replaced. With the default, `NULL`, the log is read
+  through the process handle (see Background Mode).
+
 - ...:
 
   Additional arguments passed to
@@ -76,7 +84,12 @@ The process handle it returns has these methods:
 
 - `$read_output()` - Read server output
 
-- `$read_error()` - Read server errors
+- `$read_error()` - Read the server's log
+
+`$read_error()` returns what the server has written since it was last
+called, and each line can be read only once. To keep the whole log, give
+`log_file`: the log then goes to that file, and `$read_error()` is not
+available.
 
 ## Environment Variables
 
