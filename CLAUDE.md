@@ -58,11 +58,15 @@ Read the **actual** `codeminer` function signature first
 `cli_message` preserved. A DuckDB error (class `duckdb_error`, anywhere in the
 error's `parent` chain) → **500** with `error_type` `duckdb_error_<type>`, a
 general message and a reference; its own message goes only to the server log.
+An error about the database itself (class `codeminer_database_condition`)
+→ **500** with that `error_type`, a general message and a reference; its own
+message, which holds the database's path, goes only to the server log.
 Any other error → **500** + a server-log warning. So
 expected, user-facing failures surface cleanly with no extra handler code; the
 client (`api_request()`'s `httr2_http` handler) reconstructs the classed CLI
 error. `codeminer_warning` / `codeminer_message` conditions are captured and
-replayed client-side.
+replayed client-side, except a message of class
+`codeminer_database_condition`, which is dropped.
 
 ## OpenAPI
 

@@ -16,7 +16,8 @@
 #'
 #' Warnings and messages are handled separately by `codeminer_handle()` (via
 #' `capture_cm_condition()`), but only if they have class `codeminer_warning` or
-#' `codeminer_message`. They are captured as structured objects with the same
+#' `codeminer_message`, and not `codeminer_database_condition`. They are
+#' captured as structured objects with the same
 #' shape as errors (class chain + message + data fields), so clients can
 #' distinguish warning types and read structured fields. Base R
 #' warnings/messages are not captured and never exposed to the client.
@@ -138,11 +139,7 @@ format_duckdb_error <- function(e, duckdb_error) {
     "duckdb_error_",
     gsub("[^a-z0-9]+", "_", tolower(error_type))
   )
-  reference <- substr(
-    rlang::hash(list(Sys.time(), Sys.getpid(), conditionMessage(e))),
-    1,
-    8
-  )
+  reference <- error_reference(e)
 
   summary <- if (identical(error_type, "IO")) {
     "The database could not be read. Please try again shortly."
@@ -168,6 +165,57 @@ format_duckdb_error <- function(e, duckdb_error) {
   )
 }
 
+# A short reference sent to the client and written to the log, so a report
+# can be matched to its log line.
+error_reference <- function(e) {
+  substr(
+    rlang::hash(list(Sys.time(), Sys.getpid(), conditionMessage(e))),
+    1,
+    8
+  )
+}
+
+#' Formatter for errors about the database itself
+#'
+#' An error of class `codeminer_database_condition` (for example a database
+#' at an unsupported schema version) concerns how the server was set up, not
+#' the request, and its message holds the database's path.
+#'
+#' Behaviour:
+#' - Returns a `log` line with a reference and the full message, which the
+#'   request wrapper writes to server stderr.
+#' - Sets HTTP status 500.
+#' - Sends the client a general message and the reference. The error's own
+#'   message is not sent.
+#'
+#' @inheritParams format_backend_error
+#'
+#' @return A list containing `status` (500), `log` (the line for the server
+#'   log), and the client-facing payload:
+#'   - `error_type` – `"codeminer_database_condition"`
+#'   - `error_message` – a general message and the reference
+#'
+#' @keywords internal
+#' @exportS3Method
+#' @noRd
+format_backend_error.codeminer_database_condition <- function(e) {
+  reference <- error_reference(e)
+  list(
+    status = 500,
+    log = paste0(
+      "Backend error [codeminer_database_condition] ref=",
+      reference,
+      ": ",
+      one_line(conditionMessage(e))
+    ),
+    error_type = "codeminer_database_condition",
+    error_message = list(
+      x = "The server's database is not available.",
+      i = paste0("If this persists, report it with reference ", reference, ".")
+    )
+  )
+}
+
 #' Formatter for CodeMiner user-facing errors
 #'
 #' Handles errors raised via `codeminer_abort()`, which represent expected,
@@ -181,8 +229,10 @@ format_duckdb_error <- function(e, duckdb_error) {
 #'   `cli_message` attribute. This allows the client wrappers to faithfully
 #'   recreate the exact bullet list produced by `[cli_abort()]`.
 #'
-#' Only errors with class `codeminer_error` use this method. All other errors
-#' fall back to `format_backend_error.default()`.
+#' Only errors with class `codeminer_error` use this method, apart from those
+#' about the database itself (class `codeminer_database_condition`), which
+#' have their own. All other errors fall back to
+#' `format_backend_error.default()`.
 #'
 #' @inheritParams format_backend_error
 #'
@@ -267,6 +317,15 @@ capture_cm_condition <- function(target, warn_env) {
   }
 }
 
+# A message about the database itself (which one is in use, and where) is for
+# whoever runs the server, so it is not sent to the client. Errors of the
+# same class pass through to the error handler.
+drop_database_message <- function(cnd) {
+  if (inherits(cnd, "message") && !is.null(findRestart("muffleMessage"))) {
+    invokeRestart("muffleMessage")
+  }
+}
+
 codeminer_handle <- function(expr) {
   # setup
   warn_env <- new.env(parent = emptyenv())
@@ -279,6 +338,7 @@ codeminer_handle <- function(expr) {
   response_body <- tryCatch(
     withCallingHandlers(
       expr,
+      codeminer_database_condition = drop_database_message,
       codeminer_warning = capture_cm_condition("warnings", warn_env),
       codeminer_message = capture_cm_condition("messages", warn_env)
     ),
