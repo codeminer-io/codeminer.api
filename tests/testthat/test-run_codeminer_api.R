@@ -111,3 +111,30 @@ test_that("run_codeminer_api(background = TRUE) returns once ready", {
   resp <- httr2::req_perform(httr2::request("http://127.0.0.1:8896/health"))
   expect_identical(httr2::resp_status(resp), 200L)
 })
+
+test_that("server_output() reads the log file of a server that has one", {
+  log_file <- withr::local_tempfile(fileext = ".log")
+  writeLines(c("first line", "second line"), log_file)
+  bg <- list(
+    get_error_file = function() log_file,
+    read_all_error = function() stop("the log is in a file")
+  )
+  expect_equal(server_output(bg), "first line\nsecond line")
+
+  piped <- list(
+    get_error_file = function() "|",
+    read_all_error = function() "from the handle"
+  )
+  expect_equal(server_output(piped), "from the handle")
+})
+
+test_that("run_codeminer_api() refuses a log file in foreground mode", {
+  expect_error(
+    run_codeminer_api(log_file = tempfile()),
+    "is for background mode"
+  )
+  expect_error(
+    run_codeminer_api(background = TRUE, log_file = c("a", "b")),
+    "must be a single file path"
+  )
+})

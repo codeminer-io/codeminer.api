@@ -11,6 +11,7 @@ run_codeminer_api(
   docs = TRUE,
   quiet = FALSE,
   timeout = 60,
+  log_file = NULL,
   ...
 )
 }
@@ -28,6 +29,11 @@ When TRUE, returns a process handle that can be used to manage the server.}
 
 \item{timeout}{In background mode, how many seconds to wait for the server
 to answer its \verb{/health} endpoint before giving up (default 60).}
+
+\item{log_file}{In background mode, a file to write the server's log to,
+so that it can be read at any time and is kept after the server stops.
+An existing file is replaced. With the default, \code{NULL}, the log is read
+through the process handle (see Background Mode).}
 
 \item{...}{Additional arguments passed to \code{\link[plumber:pr_run]{plumber::pr_run()}}}
 }
@@ -54,8 +60,13 @@ The process handle it returns has these methods:
 \item \verb{$kill()} - Stop the server
 \item \verb{$get_pid()} - Get the process ID
 \item \verb{$read_output()} - Read server output
-\item \verb{$read_error()} - Read server errors
+\item \verb{$read_error()} - Read the server's log
 }
+
+\verb{$read_error()} returns what the server has written since it was last
+called, and each line can be read only once. To keep the whole log, give
+\code{log_file}: the log then goes to that file, and \verb{$read_error()} is not
+available.
 }
 
 \section{Environment Variables}{

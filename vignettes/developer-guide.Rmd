@@ -196,8 +196,8 @@ paths and SQL, is written to the server's log on one line with the same
 reference:
 
 ```
-Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
-Backend error ref=91c0d2aa: object 'x' not found
+2026-12-31 07:20:21 GMT Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
+2026-12-31 07:20:24 GMT Backend error ref=91c0d2aa: object 'x' not found
 ```
 
 Where the log is depends on how the server was started:
@@ -206,8 +206,8 @@ Where the log is depends on how the server was started:
 - **Background** (`run_codeminer_api(background = TRUE)`): call
   `$read_error()` on the handle it returns. Each call returns only what the
   server has written since the last call, and that is everything it writes,
-  not errors alone. Keep what it returns if it may be needed again (see
-  below).
+  not errors alone. To keep the whole log, start the server with `log_file`
+  (see below).
 - **In a container**: the container's output, read with
   `docker logs <container>` or `docker compose logs <service>`. Add `-f` to
   follow it. The log is removed with the container, so `docker compose down`
@@ -218,13 +218,16 @@ for example `docker logs <container> 2>&1 | grep 5a3b735e`. For a background
 server:
 
 ```r
-server <- run_codeminer_api(background = TRUE)
+server <- run_codeminer_api(background = TRUE, log_file = "api.log")
 
-# After an error: add what is new to the log kept so far, then search it
-log <- character()
-log <- c(log, strsplit(server$read_error(), "\n")[[1]])
-grep("5a3b735e", log, value = TRUE)
+# After an error
+grep("5a3b735e", readLines("api.log"), value = TRUE)
 ```
+
+The file holds everything the server has written since it started, and stays
+after the server stops. It is replaced the next time a server is started
+with the same `log_file`. Each error line starts with the time it was
+written.
 
 # JSON Output Schema
 
