@@ -173,8 +173,57 @@ A similar structure is built for `messages`.
 
 Errors are formatted by S3 method dispatch via `format_backend_error()`:
 
-- default R errors -\> 500 status
+- default R errors -\> 500 status, with a general message and a
+  reference
 - codeminer errors -\> 422 status, preserving `cli_message`
+- DuckDB errors (class `duckdb_error`) -\> 500 status, with a general
+  message and a reference
+- errors about the database itself (class
+  `codeminer_database_condition`, for example an unsupported schema
+  version) -\> 500 status, with a general message and a reference
+
+A message of class `codeminer_database_condition`, such as “Using
+database at …”, is not sent to the client. The server prints the
+database’s path once when it starts.
+
+## Reading the Server Log
+
+For any error with status 500 (an unexpected error, a DuckDB error or an
+error about the database), the client is sent a general message and a
+short reference. The full message, which can hold file paths and SQL, is
+written to the server’s log on one line with the same reference:
+
+    Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
+    Backend error ref=91c0d2aa: object 'x' not found
+
+Where the log is depends on how the server was started:
+
+- **Foreground**
+  ([`run_codeminer_api()`](https://codeminer-io.github.io/codeminer.api/reference/run_codeminer_api.md)):
+  the R console it runs in.
+- **Background** (`run_codeminer_api(background = TRUE)`): call
+  `$read_error()` on the handle it returns. Each call returns only what
+  the server has written since the last call, and that is everything it
+  writes, not errors alone. Keep what it returns if it may be needed
+  again (see below).
+- **In a container**: the container’s output, read with
+  `docker logs <container>` or `docker compose logs <service>`. Add `-f`
+  to follow it. The log is removed with the container, so
+  `docker compose down` loses it and a stop or restart keeps it.
+
+To find one error, search the log for the reference the client was
+given, for example `docker logs <container> 2>&1 | grep 5a3b735e`. For a
+background server:
+
+``` r
+
+server <- run_codeminer_api(background = TRUE)
+
+# After an error: add what is new to the log kept so far, then search it
+log <- character()
+log <- c(log, strsplit(server$read_error(), "\n")[[1]])
+grep("5a3b735e", log, value = TRUE)
+```
 
 ## JSON Output Schema
 

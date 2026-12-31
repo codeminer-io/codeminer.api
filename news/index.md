@@ -2,6 +2,26 @@
 
 ## codeminer.api (development version)
 
+- Any other unexpected error (status 500, error type `Backend Error`)
+  now sends the client a general message and a reference, as DuckDB
+  errors do. Its own message, which can hold file paths, is written only
+  to the server log, with the same reference.
+  [`vignette("developer-guide")`](https://codeminer-io.github.io/codeminer.api/articles/developer-guide.md)
+  says where the log is
+  ([\#40](https://github.com/codeminer-io/codeminer.api/issues/40)).
+
+- Conditions about the database itself (class
+  `codeminer_database_condition` in `codeminer`) are now kept on the
+  server. The “Using database at …” message is no longer sent to
+  clients; the server prints the path once when it starts. An error
+  about the database, such as an unsupported schema version, returns
+  status 500 where it returned 422, with error type
+  `codeminer_database_condition`, a general message and a reference. Its
+  own message, which holds the database’s path, is written only to the
+  server log, with the same reference. Needs a `codeminer` that has the
+  class; with an earlier one these conditions are sent as before
+  ([\#40](https://github.com/codeminer-io/codeminer.api/issues/40)).
+
 - [`use_codeminer_settings()`](https://codeminer-io.github.io/codeminer.api/reference/settings_file.md)
   takes `apply` in place of `pinned`, following `codeminer`:
   `apply = "changes"` (the default) applies what the file’s author
