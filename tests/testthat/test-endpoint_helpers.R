@@ -264,7 +264,10 @@ test_that("codeminer_handle formats a database error without its message", {
   expect_no_match(unlist(output$error$error_message), "/srv/db")
   expect_match(
     output$error$log,
-    "^Backend error \\[codeminer_database_condition\\] ref=[0-9a-f]{8}: .*/srv/db"
+    paste0(
+      "^Backend error \\[codeminer_database_condition\\] ",
+      "ref=[0-9a-f]{8}: .*/srv/db"
+    )
   )
   expect_no_match(output$error$log, "\n")
 })
