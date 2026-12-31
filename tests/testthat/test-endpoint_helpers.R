@@ -194,9 +194,11 @@ test_that("codeminer_handle formats an unexpected error with status 500", {
 
   expect_null(output$result)
   expect_equal(output$error$status, 500)
-  expect_equal(output$error$log, "Backend error: boom")
+  expect_match(output$error$log, "^Backend error ref=[0-9a-f]{8}: boom$")
   expect_equal(output$error$error_type, "Backend Error")
-  expect_equal(output$error$error_message, list(x = "boom"))
+  expect_named(output$error$error_message, c("x", "i"))
+  expect_match(output$error$error_message$i, "reference [0-9a-f]{8}")
+  expect_no_match(unlist(output$error$error_message), "boom")
 })
 
 test_that("codeminer_handle formats a DuckDB error without its message", {

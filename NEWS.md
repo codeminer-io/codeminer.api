@@ -1,5 +1,11 @@
 # codeminer.api (development version)
 
+* Any other unexpected error (status 500, error type `Backend Error`) now
+  sends the client a general message and a reference, as DuckDB errors do.
+  Its own message, which can hold file paths, is written only to the server
+  log, with the same reference. `vignette("developer-guide")` says where the
+  log is (#40).
+
 * Conditions about the database itself (class `codeminer_database_condition`
   in `codeminer`) are now kept on the server. The "Using database at ..."
   message is no longer sent to clients; the server prints the path once when

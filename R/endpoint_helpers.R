@@ -50,11 +50,12 @@ format_backend_error <- function(e) {
 #' handled by [format_duckdb_error()] instead.
 #'
 #' Behaviour:
-#' - Returns a `log` line, which the request wrapper writes to server stderr
-#' so the issue appears in the API logs.
+#' - Returns a `log` line with a reference and the full message, which the
+#' request wrapper writes to server stderr so the issue appears in the API
+#' logs.
 #' - Sets HTTP status 500.
-#' - Returns a generic error payload to the client. Only the high-level
-#' condition message is exposed.
+#' - Sends the client a general message and the reference. The error's own
+#' message is not sent.
 #' - Base R warnings/messages are not captured by the API handler and will not
 #' be replayed to the client.
 #'
@@ -63,8 +64,7 @@ format_backend_error <- function(e) {
 #' @return A list containing `status` (500), `log` (the line for the server
 #'   log), and the client-facing payload:
 #'   - `error_type` (always "Backend Error")
-#'   - `error_message` (a named list containing the plain error message with
-#'     name "x")
+#'   - `error_message` (a general message and the reference)
 #'
 #' @keywords internal
 #' @exportS3Method
@@ -75,11 +75,26 @@ format_backend_error.default <- function(e) {
     return(format_duckdb_error(e, duckdb_error))
   }
 
+  unexpected_error_response(e)
+}
+
+# What an unexpected error sends: its message can hold file paths or other
+# internals, so it goes to the log and the client gets a reference to it.
+unexpected_error_response <- function(e) {
+  reference <- error_reference(e)
   list(
     status = 500,
-    log = paste0("Backend error: ", one_line(conditionMessage(e))),
+    log = paste0(
+      "Backend error ref=",
+      reference,
+      ": ",
+      one_line(conditionMessage(e))
+    ),
     error_type = "Backend Error",
-    error_message = list(x = conditionMessage(e))
+    error_message = list(
+      x = "The server reported an unexpected error.",
+      i = paste0("If this persists, report it with reference ", reference, ".")
+    )
   )
 }
 
@@ -425,12 +440,11 @@ codeminer_handler_factory <- function(f) {
           # which codeminer_handle already turns into a well-formed error
           # response above) — still return valid JSON rather than leaving the
           # request hanging on an unhandled rejection.
-          res$status <- 500
+          response <- unexpected_error_response(e)
+          res$status <- response$status
+          message(response$log)
           list(
-            error = list(
-              error_type = "Backend Error",
-              error_message = list(x = conditionMessage(e))
-            ),
+            error = response[c("error_type", "error_message")],
             warnings = list("Warnings: 0"),
             messages = list("Messages: 0")
           )

@@ -175,7 +175,7 @@ A similar structure is built for `messages`.
 
 Errors are formatted by S3 method dispatch via `format_backend_error()`:
 
-- default R errors -> 500 status
+- default R errors -> 500 status, with a general message and a reference
 - codeminer errors -> 422 status, preserving `cli_message`
 - DuckDB errors (class `duckdb_error`) -> 500 status, with a general message
   and a reference
@@ -189,13 +189,15 @@ once when it starts.
 
 # Reading the Server Log
 
-For a DuckDB error or an error about the database, the client is sent a
-general message and a short reference. The full message, which can hold file
+For any error with status 500 (an unexpected error, a DuckDB error or an
+error about the database), the client is sent a general message and a short
+reference. The full message, which can hold file
 paths and SQL, is written to the server's log on one line with the same
 reference:
 
 ```
 Backend error [codeminer_database_condition] ref=5a3b735e: Database at ...
+Backend error ref=91c0d2aa: object 'x' not found
 ```
 
 Where the log is depends on how the server was started:
