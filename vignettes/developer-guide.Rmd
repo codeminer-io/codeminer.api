@@ -204,14 +204,27 @@ Where the log is depends on how the server was started:
 
 - **Foreground** (`run_codeminer_api()`): the R console it runs in.
 - **Background** (`run_codeminer_api(background = TRUE)`): call
-  `$read_error()` on the handle it returns.
+  `$read_error()` on the handle it returns. Each call returns only what the
+  server has written since the last call, and that is everything it writes,
+  not errors alone. Keep what it returns if it may be needed again (see
+  below).
 - **In a container**: the container's output, read with
   `docker logs <container>` or `docker compose logs <service>`. Add `-f` to
   follow it. The log is removed with the container, so `docker compose down`
   loses it and a stop or restart keeps it.
 
 To find one error, search the log for the reference the client was given,
-for example `docker logs <container> 2>&1 | grep 5a3b735e`.
+for example `docker logs <container> 2>&1 | grep 5a3b735e`. For a background
+server:
+
+```r
+server <- run_codeminer_api(background = TRUE)
+
+# After an error: add what is new to the log kept so far, then search it
+log <- character()
+log <- c(log, strsplit(server$read_error(), "\n")[[1]])
+grep("5a3b735e", log, value = TRUE)
+```
 
 # JSON Output Schema
 
