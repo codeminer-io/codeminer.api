@@ -102,6 +102,10 @@ run_codeminer_api_foreground <- function(
 #' @param quiet Logical. Suppress startup messages? (default FALSE)
 #' @param timeout In background mode, how many seconds to wait for the server
 #'   to answer its `/health` endpoint before giving up (default 60).
+#' @param log_file In background mode, a file to write the server's log to,
+#'   so that it can be read at any time and is kept after the server stops.
+#'   An existing file is replaced. With the default, `NULL`, the log is read
+#'   through the process handle (see Background Mode).
 #' @param ... Additional arguments passed to [plumber::pr_run()]
 #'
 #' @return
@@ -120,7 +124,12 @@ run_codeminer_api_foreground <- function(
 #' - `$kill()` - Stop the server
 #' - `$get_pid()` - Get the process ID
 #' - `$read_output()` - Read server output
-#' - `$read_error()` - Read server errors
+#' - `$read_error()` - Read the server's log
+#'
+#' `$read_error()` returns what the server has written since it was last
+#' called, and each line can be read only once. To keep the whole log, give
+#' `log_file`: the log then goes to that file, and `$read_error()` is not
+#' available.
 #'
 #' @section Environment Variables:
 #' The `CODEMINER_DB_PATH` environment variable must be set to the path
@@ -164,8 +173,21 @@ run_codeminer_api <- function(
   docs = TRUE,
   quiet = FALSE,
   timeout = 60,
+  log_file = NULL,
   ...
 ) {
+  if (!is.null(log_file)) {
+    if (!rlang::is_string(log_file) || !nzchar(log_file)) {
+      cli::cli_abort("{.arg log_file} must be a single file path.")
+    }
+    if (!background) {
+      cli::cli_abort(c(
+        "{.arg log_file} is for background mode.",
+        "i" = "In foreground mode the log is written to the console."
+      ))
+    }
+    log_file <- normalizePath(log_file, mustWork = FALSE)
+  }
   if (background) {
     # Validate early before spawning background process
     validate_codeminer_db_path()
@@ -219,6 +241,7 @@ run_codeminer_api <- function(
         # override CODEMINER_DB_PATH with a stale or different value
         R_ENVIRON_USER = ""
       ),
+      stderr = log_file %||% "|",
       supervise = TRUE
     )
 
@@ -323,6 +346,15 @@ wait_for_api <- function(
 #' @keywords internal
 #' @noRd
 server_output <- function(bg) {
-  out <- tryCatch(bg$read_all_error(), error = function(e) "")
+  log_file <- tryCatch(bg$get_error_file(), error = function(e) NULL)
+  # A handle that keeps the log itself gives "|" in place of a path
+  out <- if (is.null(log_file) || !file.exists(log_file)) {
+    tryCatch(bg$read_all_error(), error = function(e) "")
+  } else {
+    tryCatch(
+      paste(readLines(log_file, warn = FALSE), collapse = "\n"),
+      error = function(e) ""
+    )
+  }
   if (nzchar(trimws(out))) out else "(none)"
 }

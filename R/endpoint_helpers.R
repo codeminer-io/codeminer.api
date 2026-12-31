@@ -120,6 +120,11 @@ find_duckdb_error <- function(e) {
   NULL
 }
 
+# The time an error line is written, so a log read later can be placed.
+log_time <- function() {
+  format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")
+}
+
 # A log line must stay on one line to be read as one event.
 one_line <- function(text) {
   gsub("\\s*\n\\s*", " | ", text)
@@ -430,7 +435,7 @@ codeminer_handler_factory <- function(f) {
           # Written here, in the main process: a line written in the worker
           # does not appear in the server's stderr.
           if (!is.null(body$error$log)) {
-            message(body$error$log)
+            message(log_time(), " ", body$error$log)
             body$error$log <- NULL
           }
           body
@@ -442,7 +447,7 @@ codeminer_handler_factory <- function(f) {
           # request hanging on an unhandled rejection.
           response <- unexpected_error_response(e)
           res$status <- response$status
-          message(response$log)
+          message(log_time(), " ", response$log)
           list(
             error = response[c("error_type", "error_message")],
             warnings = list("Warnings: 0"),

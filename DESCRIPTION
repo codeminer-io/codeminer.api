@@ -1,6 +1,6 @@
 Package: codeminer.api
 Title: REST API Service for Clinical Code Mapping
-Version: 0.0.0.9017
+Version: 0.0.0.9018
 Authors@R: 
     person(given = "Alasdair",
            family = "Warwick",

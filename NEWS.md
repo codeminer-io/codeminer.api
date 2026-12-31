@@ -1,5 +1,12 @@
 # codeminer.api (development version)
 
+* `run_codeminer_api()` gains `log_file`. In background mode it writes the
+  server's log to that file, so the whole log can be read at any time and is
+  kept after the server stops. Without it the log is read through the
+  handle's `$read_error()`, which returns each line only once. An existing
+  file is replaced when the server starts. Error lines in the log now start
+  with the time (#44).
+
 * Any other unexpected error (status 500, error type `Backend Error`) now
   sends the client a general message and a reference, as DuckDB errors do.
   Its own message, which can hold file paths, is written only to the server
